@@ -64,7 +64,7 @@ const PLAYABLE_GAMES = [
     category: 'prompt',
     is_popular: true,
     thumbnail_url: debateThumb,
-    // 별도 화면(public/debate). 게임 DB가 없어 소개서·좋아요는 두지 않는다
+    // 별도 화면(public/debate). 게임 DB가 없어 좋아요는 두지 않는다 (소개서는 GameIntro의 내장 글)
     href: '/debate/index.html'
   }
 ];
@@ -433,14 +433,12 @@ const PlayCenter = () => {
                     >
                       🚀 바로 시작
                     </button>
-                    {!game.href && (
                     <button
                       onClick={() => navigate(`/game/${game.id}/intro`)}
                       className="flex-1 py-3 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-2xl text-xs font-black shadow-sm transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       📖 소개서 보기
                     </button>
-                    )}
                   </div>
 
                   {/* Social actions */}

@@ -6,8 +6,20 @@ import {
   Sparkles, ArrowLeft, Play, Info, Calendar, User, 
   ShieldAlert, BookOpen, Clock, Heart, Award, ArrowRight, Gamepad2
 } from 'lucide-react';
+import debateThumb from '../assets/thumbnail/debate.svg';
 
 const DEFAULT_INTRO_DATA = {
+  // href: 게임이 /game/:id 가 아니라 별도 화면일 때. area·duration·level 은 아래 세 칸의 글
+  'debate-battle': {
+    title: 'AI 코치 토론 배틀',
+    description: '주제를 뽑아 두 편으로 나누고, AI 코치와 준비한 뒤 입론·질문·반박으로 겨루는 말하기 수업입니다.',
+    thumbnail_url: debateThumb,
+    href: '/debate/index.html',
+    area: '말하기 · 토론 · AI 활용',
+    duration: '연습 8분 + 경기 3번 약 40분 (준비 시간 별도)',
+    level: '토론이 처음이어도 가능',
+    detailed_intro: `### 🎤 게임의 목적 및 가치\n크리스마스나 산타처럼 정답이 없는 주제를 두 편으로 나누어, **AI 토론 코치**와 준비하고 **내 말로** 겨루는 말하기 수업입니다. 상대 말을 듣고 묻고 되받으면서 **주장과 근거를 세우는 힘**, **질문하고 반박하는 힘**을 기릅니다. AI는 생각을 돕는 코치이고, 말하는 사람은 학생입니다.\n\n### 👥 이런 때 좋아요\n- A·B·C **세 팀**으로 나눌 수 있는 수업 (두 팀이 겨루고 한 팀이 판정)\n- AI를 **답 대신 연습 상대**로 쓰는 법을 알려 주고 싶을 때\n- 선생님 화면을 크게 띄울 수 있고, 학생은 AI를 쓸 기기가 있을 때\n\n### 📜 진행 순서\n1. **연습**: 낱말 풀이를 보고, "붕어빵은 팥이다 vs 슈크림이다" 진행 시범을 본 뒤 8분 동안 연습 경기를 합니다.\n2. **주제 뽑기**: "주제 3개 뽑기"를 누르면 경기마다 다른 주제가 나옵니다. 팀마다 두 경기에 나갑니다.\n3. **AI 코치와 준비**: "AI 코치 프롬프트"를 복사해 AI에 붙여 넣고, 고른 말을 "준비 노트"에 내 말로 적습니다.\n4. **실전 경기**: 입론 → 질문·답 → **작전 시간 2분** → **자유 토론 3분** → 반박 → 판정 순서입니다. "경기 진행"이 차례와 시간을 알려 줍니다.\n5. **투표와 점수**: 판정팀이 더 설득한 편을 고릅니다. 표가 많은 편이 **+3점**이고, 선생님이 가산점을 더합니다.\n\n### 📱 실시간 학생 투표\n- **[선생님]** "점수판"에서 **"실시간 점수판 켜기"**를 누르고 **"학생 투표 링크 복사"**로 링크를 보냅니다.\n- **[학생]** 링크를 열고 **내 팀**을 고릅니다.\n- **[선생님]** 토론이 끝나면 **"투표 시작"**, 모두 눌렀으면 **"투표 마감하고 결과 보기"**를 누릅니다.\n- **[학생]** 판정팀에게만 투표 버튼이 나옵니다. 마감하면 모두의 화면에 결과가 보입니다.\n- 수업 중에는 선생님 화면을 켜 두세요. 인터넷이 막히면 손들기와 "표 +1"로 진행할 수 있습니다.`
+  },
   'reverse-prompting': {
     title: '프롬프트 스무고개',
     description: 'AI가 출력한 답변 결과를 분석하여, 사용자가 주입한 최상의 비밀 프롬프트를 역추적하는 고차원 심리 마법 게임!',
@@ -224,6 +236,8 @@ const GameIntro = () => {
     );
   }
 
+  const extra = DEFAULT_INTRO_DATA[gameId] || {};
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
       <header className="sticky top-4 z-50 flex items-center justify-between px-6 py-4 bg-white/40 backdrop-blur-xl border border-white/50 rounded-3xl shadow-lg mb-12">
@@ -306,7 +320,7 @@ const GameIntro = () => {
                 <BookOpen className="text-brand-primary shrink-0" size={20} />
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase leading-none">학습 영역</p>
-                  <p className="text-xs font-black text-gray-700 mt-1">프롬프트 엔지니어링</p>
+                  <p className="text-xs font-black text-gray-700 mt-1">{extra.area || '프롬프트 엔지니어링'}</p>
                 </div>
               </div>
 
@@ -314,7 +328,7 @@ const GameIntro = () => {
                 <Clock className="text-brand-secondary shrink-0" size={20} />
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase leading-none">예상 소요 시간</p>
-                  <p className="text-xs font-black text-gray-700 mt-1">10분 ~ 25분</p>
+                  <p className="text-xs font-black text-gray-700 mt-1">{extra.duration || '10분 ~ 25분'}</p>
                 </div>
               </div>
 
@@ -322,7 +336,7 @@ const GameIntro = () => {
                 <Award className="text-brand-accent shrink-0" size={20} />
                 <div>
                   <p className="text-[10px] font-black text-gray-400 uppercase leading-none">크리에이터 난이도</p>
-                  <p className="text-xs font-black text-gray-700 mt-1">초급 ➡️ 중급 크리에이터</p>
+                  <p className="text-xs font-black text-gray-700 mt-1">{extra.level || '초급 ➡️ 중급 크리에이터'}</p>
                 </div>
               </div>
             </div>
@@ -338,7 +352,7 @@ const GameIntro = () => {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => navigate(`/game/${gameId}`)}
+              onClick={() => extra.href ? window.location.assign(extra.href) : navigate(`/game/${gameId}`)}
               className="w-full sm:w-auto px-12 py-5 bg-gray-900 hover:bg-brand-primary text-white rounded-[2rem] font-black text-base sm:text-lg shadow-xl shadow-gray-200 transition-colors flex items-center justify-center gap-3 cursor-pointer"
             >
               <Play size={20} fill="currentColor" /> AI 게임 아케이드 개시하기
