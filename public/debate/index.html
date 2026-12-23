@@ -102,6 +102,7 @@ html:not(.student) .sonly,#script{display:none}
 .board.now{outline:4px solid var(--go);outline-offset:8px;border-radius:8px}
 #teams input{width:8em;font:inherit;padding:6px 10px}
 #tcount{font:inherit;padding:6px 10px}
+#trow{margin-bottom:18px;column-gap:12px}#teams{row-gap:10px}
 #stabs{gap:6px;flex-wrap:nowrap;border-bottom:4px solid var(--go);margin-bottom:18px}#stabs button{white-space:nowrap}@media (max-width:640px){#stabs button{flex:1;font-size:18px;padding:10px 2px}#stabs small{font-size:12px}}#stabs button{font-size:22px;padding:10px 18px;margin:0;border-radius:8px 8px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-bottom:0}
 #stabs button.on{background:var(--go);color:var(--go-ink,#fff);border-color:var(--go)}#stabs small{display:block;font-size:14px;font-weight:700}
 .board .mine{grid-column:1/-1;margin:0;font-size:20px}
@@ -237,7 +238,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <p class="note sonly">주제는 선생님 화면에서 뽑아요.</p>
 <h1>실전 토론 주제 뽑기</h1>
 <p class="note">연습 경기가 끝나고 AI 준비를 시작하기 전에 한 번 뽑아요. 경기마다 다른 주제가 나오고, 토론하지 않는 팀은 판정해요.</p>
-<div class="row tonly"><label><b>팀 수</b> <select id="tcount"><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select></label><span id="tinfo"></span></div>
+<div class="row tonly" id="trow"><label for="tcount"><b>팀 수</b></label><select id="tcount"><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select><span id="tinfo"></span></div>
 <div class="row tonly" id="teams"></div>
 <p class="note tonly">팀 수와 이름은 학생이 들어오기 전에 정해 주세요. 비워 두면 A팀, B팀 … 이에요.</p>
 <div class="row tonly"><button id="go">주제 3개 뽑기</button>
