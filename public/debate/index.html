@@ -101,6 +101,10 @@ html:not(.student) .sonly,#script{display:none}
 .board .full{grid-column:1/-1;margin:0;font-weight:700}
 .board.now{outline:4px solid var(--go);outline-offset:8px;border-radius:8px}
 #teams input{width:8em;font:inherit;padding:6px 10px}
+#tcount{font:inherit;padding:6px 10px}
+#stabs{gap:6px;flex-wrap:nowrap;border-bottom:4px solid var(--go);margin-bottom:18px}#stabs button{white-space:nowrap}@media (max-width:640px){#stabs button{flex:1;font-size:18px;padding:10px 2px}#stabs small{font-size:12px}}#stabs button{font-size:22px;padding:10px 18px;margin:0;border-radius:8px 8px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-bottom:0}
+#stabs button.on{background:var(--go);color:var(--go-ink,#fff);border-color:var(--go)}#stabs small{display:block;font-size:14px;font-weight:700}
+.board .mine{grid-column:1/-1;margin:0;font-size:20px}
 @media (max-width:640px){.vs{grid-template-columns:1fr}.mid{justify-self:center}ol.steps li{grid-template-columns:4em 1fr}ol.steps li span:last-child{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #dwrap{max-width:min(100%,max(520px,calc((100vh - 270px) * 1.92)))}
@@ -232,9 +236,10 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <section id="draw" hidden>
 <p class="note sonly">주제는 선생님 화면에서 뽑아요.</p>
 <h1>실전 토론 주제 뽑기</h1>
-<p class="note">연습 경기가 끝나고 AI 준비를 시작하기 전에 한 번 뽑아요. 경기마다 다른 주제가 나오고, 팀마다 두 경기에 나가요.</p>
-<div class="row tonly" id="teams"><b>팀 이름</b><input maxlength="10" aria-label="첫째 팀 이름" placeholder="A팀"><input maxlength="10" aria-label="둘째 팀 이름" placeholder="B팀"><input maxlength="10" aria-label="셋째 팀 이름" placeholder="C팀"></div>
-<p class="note tonly">팀 이름은 학생이 들어오기 전에 정해 주세요. 비워 두면 A팀·B팀·C팀이에요.</p>
+<p class="note">연습 경기가 끝나고 AI 준비를 시작하기 전에 한 번 뽑아요. 경기마다 다른 주제가 나오고, 토론하지 않는 팀은 판정해요.</p>
+<div class="row tonly"><label><b>팀 수</b> <select id="tcount"><option value="3">3팀</option><option value="4">4팀</option><option value="5">5팀</option><option value="6">6팀</option></select></label><span id="tinfo"></span></div>
+<div class="row tonly" id="teams"></div>
+<p class="note tonly">팀 수와 이름은 학생이 들어오기 전에 정해 주세요. 비워 두면 A팀, B팀 … 이에요.</p>
 <div class="row tonly"><button id="go">주제 3개 뽑기</button>
 <label><input type="checkbox" id="santa" checked> 산타 주제는 꼭 넣기</label>
 <label><input type="checkbox" id="sound" checked> 효과음</label></div>
@@ -280,9 +285,11 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <h1>점수판</h1>
 <p class="note">토론이 끝나면 판정팀이 더 설득한 편을 눌러요. 표가 많은 편이 +3점이에요.</p>
 <div id="livebar" hidden></div>
+<div id="stabs" class="row" role="tablist" aria-label="경기 고르기"></div>
 <div id="boards"></div>
-<h2>팀 순위</h2>
-<ol id="rank"></ol>
+<div id="rankbox" hidden><h2>팀 순위</h2>
+<p class="note" id="ranknote"></p>
+<ol id="rank"></ol></div>
 <button class="plain" id="sreset">점수 모두 지우기</button>
 </section>
 
@@ -375,12 +382,18 @@ const rand=()=>Math.random().toString(36).slice(2,8);
 const ROOM=ROLE==='student'?(Q.get('room')||'').replace(/[^a-z0-9]/g,'').slice(0,12):ROLE==='teacher'?(load('code1')||String(1000+Math.floor(Math.random()*9000))):'';
 if(ROLE==='teacher')save('code1',ROOM);
 const TEAMS=['A팀','B팀','C팀'];
-const PLAN=[[0,1,2],[1,2,0],[2,0,1]].map(r=>r.map(i=>TEAMS[i]));
+// 한 줄 = [첫째 편, 둘째 편, 판정하는 팀]. 3팀은 팀마다 두 번, 4팀부터는 한 번씩(5팀은 한 팀만 두 번)
+const PAIRS={3:[[0,1],[1,2],[2,0]],4:[[0,1],[2,3]],5:[[0,1],[2,3],[4,0]],6:[[0,1],[2,3],[4,5]]};
+const PLAN=[];
+const M=()=>PLAN.length;
+const ready=()=>drawn.length===M();
 function setTeams(a){
-  const used=[];
-  [0,1,2].forEach(i=>{let n=String((a&&a[i])||'').trim().slice(0,10)||'ABC'[i]+'팀';while(used.includes(n))n+=i+1;used.push(n);TEAMS[i]=n});
-  PLAN.forEach((row,m)=>row.forEach((_,k)=>row[k]=TEAMS[(m+k)%3]));
+  const n=Array.isArray(a)?Math.min(6,Math.max(3,a.length)):3, used=[];
+  TEAMS.length=0;PLAN.length=0;
+  for(let i=0;i<n;i++){let t=String((a&&a[i])||'').trim().slice(0,10)||'ABCDEF'[i]+'팀';while(used.includes(t))t+=i+1;used.push(t);TEAMS.push(t)}
+  PAIRS[n].forEach(pair=>PLAN.push([TEAMS[pair[0]],TEAMS[pair[1]],TEAMS.filter((_,i)=>!pair.includes(i)).join('·')]));
 }
+setTeams(null);
 try{setTeams(STUDENT?JSON.parse(Q.get('team')||'null'):load('teams1'))}catch(e){}
 // 예전 링크(?t=)로 열면 선생님이 뽑은 주제 3개를 그대로 받는다
 try{const q=new URLSearchParams(location.search).get('t');if(q){
@@ -389,7 +402,7 @@ try{const q=new URLSearchParams(location.search).get('t');if(q){
 }}catch(e){}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 function renderMatches(list){
-  const box=$('result');box.textContent='';
+  const box=$('result');box.textContent='';if(list.length!==M())return;
   list.forEach((t,i)=>{
     const [x,y]=sides(t),[p,q,j]=PLAN[i];
     const m=el('div','match'),h=el('h3','',(i+1)+'경기');h.append(el('span','','판정 '+j));
@@ -399,7 +412,7 @@ function renderMatches(list){
   });
   box.append(el('h2','','팀별로 준비할 것'));
   TEAMS.forEach(team=>{
-    const mine=list.flatMap((t,i)=>{const k=PLAN[i].indexOf(team);return k<2?[(i+1)+'경기 "'+sides(t)[k]+'"']:[]});
+    const mine=list.flatMap((t,i)=>{const k=PLAN[i].indexOf(team);return k===0||k===1?[(i+1)+'경기 "'+sides(t)[k]+'"']:[]});
     box.append(el('p','',team+': '+mine.join(', ')));
   });
 }
@@ -485,15 +498,15 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const pick=()=>{
   const santa=$('santa').checked?topics.find(t=>t.startsWith('산타는 있다')):null;
   const rest=shuffle(topics.filter(t=>t!==santa));
-  return shuffle(santa?[santa,...rest.slice(0,2)]:rest.slice(0,3));
+  return shuffle(santa?[santa,...rest.slice(0,M()-1)]:rest.slice(0,M()));
 };
 $('go').onclick=()=>{
   const b=$('go');
-  if(new Set(topics).size<3){$('result').textContent='주제가 3개보다 적어요. 아래 목록을 늘려 주세요.';return}
+  if(new Set(topics).size<M()){$('result').textContent='주제가 '+M()+'개보다 적어요. 아래 목록을 늘려 주세요.';return}
   if(drawn.length&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 다시 뽑아요';return}
   b.disabled=true;audio();
   const list=pick(),pool=shuffle([...topics]);
-  show(list,pool).then(()=>{drawn=list;save('drawn3',drawn);renderMatches(drawn);fillTopics();$('ptopic').value=drawn[0];fillSides();b.disabled=false;b.dataset.sure='';b.textContent='다시 뽑기';dispatchEvent(new Event('drawn'))});
+  show(list,pool).then(()=>{drawn=list;save('drawn3',drawn);renderMatches(drawn);fillTopics();goLabel();$('ptopic').value=drawn[0];fillSides();b.disabled=false;b.dataset.sure='';dispatchEvent(new Event('drawn'))});
 };
 $('list').value=topics.join('\n');
 $('list').oninput=()=>{
@@ -509,11 +522,21 @@ function route(){
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-[...document.querySelectorAll('#teams input')].forEach((inp,i,all)=>{
-  inp.value=TEAMS[i]==='ABC'[i]+'팀'?'':TEAMS[i];
-  inp.onchange=()=>{const a=[...all].map(x=>x.value);save('teams1',a);setTeams(a);if(drawn.length===3)renderMatches(drawn);dispatchEvent(new Event('teams'))};
-});
-if(drawn.length){renderMatches(drawn);$('go').textContent='다시 뽑기'}
+function goLabel(){$('go').textContent=drawn.length?'다시 뽑기':'주제 '+M()+'개 뽑기';$('tinfo').textContent=' 경기 '+M()+'번'+(TEAMS.length===5?' ('+TEAMS[0]+'은 두 번 나가요)':'')}
+function teamInputs(){
+  const box=$('teams');box.textContent='';box.append(el('b','','팀 이름'));
+  TEAMS.forEach((t,i)=>{const inp=el('input');inp.maxLength=10;inp.placeholder='ABCDEF'[i]+'팀';inp.setAttribute('aria-label',(i+1)+'번째 팀 이름');
+    inp.value=t===inp.placeholder?'':t;inp.onchange=()=>{const a=[...box.querySelectorAll('input')].map(x=>x.value);save('teams1',a);setTeams(a);renderMatches(drawn);dispatchEvent(new Event('teams'))};box.append(inp)});
+  $('tcount').value=TEAMS.length;
+}
+$('tcount').onchange=()=>{
+  if(drawn.length&&!confirm('팀 수를 바꾸면 뽑은 주제와 점수가 지워져요. 바꿀까요?')){$('tcount').value=TEAMS.length;return}
+  const a=Array.from({length:+$('tcount').value},(_,i)=>TEAMS[i]||'');
+  save('teams1',a);setTeams(a);drawn=[];save('drawn3',drawn);
+  teamInputs();renderMatches(drawn);fillTopics();goLabel();dispatchEvent(new Event('drawn'));
+};
+if(!ready())drawn=[];
+teamInputs();renderMatches(drawn);goLabel();
 fillTopics();route();
 </script>
 <script>
@@ -521,7 +544,7 @@ fillTopics();route();
 const S=['설명','AI 준비','입론','질문·답','반박','투표'];
 const D=[
 [0,'h','붕어빵 토론을 시작합니다. 팥 대표, 슈크림 대표 앞으로 나와 주세요. 박수!','대표가 나오면 모두 박수를 쳐요.'],
-[1,'h','실전에서는 먼저 주제 3개를 뽑아요. 팀마다 나가는 경기와 편을 확인한 다음, 코치와 준비해서 노트에 적어요. 오늘 시범은 붕어빵으로 볼게요.','순서: 주제 뽑기 → 코치에게 묻기 → 내 말로 적기 → 저장·인쇄'],
+[1,'h','실전에서는 먼저 주제를 뽑아요. 팀마다 나가는 경기와 편을 확인한 다음, 코치와 준비해서 노트에 적어요. 오늘 시범은 붕어빵으로 볼게요.','순서: 주제 뽑기 → 코치에게 묻기 → 내 말로 적기 → 저장·인쇄'],
 [1,'a','(AI 코치에게) "입론"이라고 입력해 볼게요. 음… 이 중에서 팥은 덜 느끼하다는 말이 좋겠다!','AI 답에서 마음에 드는 것 하나만 골라요.','1'],
 [1,'b','(AI 코치에게) "질문"! 상대가 대답하기 곤란한 걸 찾아야지.','AI 말을 그대로 읽지 않고 내 말로 바꿔요.','2'],
 [1,'h','코치와 고른 말을 준비 노트에 내 말로 적어요. 상대가 할 질문과 반박도 미리 예상해 둘게요.','"준비 노트" 탭에서 경기와 우리 편을 고르고 적어요.','note'],
@@ -727,7 +750,7 @@ let match=0,i=0,left=0,tick=0,help=0;
 g('script').append(mk('p','','지금 누구 차례인지는 선생님 화면을 보세요. 내 차례에는 아래 문장의 빈칸(___)만 채워 말해요.'));
 [['입론','in'],['질문과 답','ask'],['작전 시간','plan'],['자유 토론','free'],['반박','back'],['판정','vote']].forEach(([h,k])=>{
   const ul=mk('ul');SAY[k].forEach(x=>ul.append(mk('li','',x)));g('script').append(mk('h2','',h),ul)});
-const list=()=>[PRACTICE,...(drawn.length===3?drawn:[])];
+const list=()=>[PRACTICE,...(ready()?drawn:[])];
 function steps(){
   const t=list()[match],[x,y]=sides(t);
   const [p,q,j]=match?PLAN[match-1]:['팥 대표','슈크림 대표','모두'];
@@ -744,7 +767,7 @@ function stop(){clearInterval(tick);tick=0;g('lstart').textContent='시간 시�
 function draw(){
   const all=steps();i=Math.min(i,all.length-1);const c=all[i];
   stop();left=c.sec;
-  g('ltopic').textContent='주제: '+list()[match]+(drawn.length===3?'':'  (실전 경기는 주제를 먼저 뽑아야 나와요)');
+  g('ltopic').textContent='주제: '+list()[match]+(ready()?'':'  (실전 경기는 주제를 먼저 뽑아야 나와요)');
   g('turn').className=c.cls;g('lstage').textContent=c.stage;g('lwho').textContent=c.who;g('lclock').textContent=fmt(left);
   g('starters').textContent='';SAY[c.say].forEach(x=>g('starters').append(mk('li','',x)));
   g('host').textContent='선생님 말: '+c.host;
@@ -778,11 +801,11 @@ let sc=student?{}:load('score1')||{};
 const get=(m,k)=>sc[m+'-'+k]||(sc[m+'-'+k]={v:0,b:0});
 const old=student?null:load('live1');
 let live={ballots:(old&&old.ballots)||{},now:null,open:(old&&old.open)||[]}; // {ballots:{경기:{기기:편}},now:판정 중인 경기,open:판정 차례가 지난 경기}
-let view=null, now=null, open=[], chan=null, status='', timer=0, devid=load('devid');
+let stab=0, view=null, now=null, open=[], chan=null, status='', timer=0, devid=load('devid');
 if(!devid){devid=rand()+rand();save('devid',devid)}
 let myteam=load('team-'+ROOM); // 팀 번호 0~2
 const count=(m,k)=>Object.values(live.ballots[m]||{}).filter(x=>x===k).length;
-const snapshot=()=>[0,1,2].map(m=>({ids:Object.keys(live.ballots[m]||{}),
+const snapshot=()=>PLAN.map((_,m)=>({ids:Object.keys(live.ballots[m]||{}),
   side:[0,1].map(k=>({v:get(m,k).v+count(m,k),b:get(m,k).b}))}));
 function send(msg){if(chan&&status==='SUBSCRIBED')chan.send({type:'broadcast',event:'m',payload:msg})}
 function publish(){ // 표가 한꺼번에 몰려도 0.3초에 한 번만 보낸다
@@ -795,14 +818,14 @@ function receive(d){
     const before=JSON.stringify([drawn,TEAMS]);
     if(Array.isArray(d.drawn)&&d.drawn.every(t=>typeof t==='string'&&parse(t).length===1))drawn=d.drawn;
     if(Array.isArray(d.teams))setTeams(d.teams);
-    if(JSON.stringify([drawn,TEAMS])!==before){if(drawn.length===3){renderMatches(drawn);fillTopics()}dispatchEvent(new Event('teams'))}
+    if(JSON.stringify([drawn,TEAMS])!==before){renderMatches(drawn);if(ready())fillTopics();dispatchEvent(new Event('teams'))}
     view=d.view;open=Array.isArray(d.open)?d.open:[];
     const jump=Number.isInteger(d.now)&&d.now!==now;now=d.now;
     livebar();scores();
-    if(jump){location.hash='score';setTimeout(()=>{const x=g('boards').querySelector('.board.now');if(x)x.scrollIntoView()},100)}
+    if(jump){stab=d.now;scores();location.hash='score';setTimeout(()=>{const x=g('boards').querySelector('.board.now');if(x)x.scrollIntoView()},100)}
     return}
   if(d.type==='hello')return publish();
-  if(d.type==='vote'&&[0,1,2].includes(d.m)&&(d.k===0||d.k===1)&&live.open.includes(d.m)&&typeof d.id==='string'){
+  if(d.type==='vote'&&Number.isInteger(d.m)&&d.m>=0&&d.m<M()&&(d.k===0||d.k===1)&&live.open.includes(d.m)&&typeof d.id==='string'){
     (live.ballots[d.m]||(live.ballots[d.m]={}))[d.id.slice(0,20)]=d.k;hostSave();scores()}
 }
 let joined=false;
@@ -863,7 +886,7 @@ function voteBox(d,m,t,st){
   if(!student){d.append(mk('p','full','판정 '+judge+' · 지금까지 '+n+'명이 눌렀어요'));return}
   const box=mk('div','vote');
   if(!open.includes(m))box.append(mk('p','','판정 차례가 되면 '+judge+'이 눌러요'));
-  else if(myteam!==TEAMS.indexOf(judge))box.append(mk('p','',TEAMS[myteam]?'이 경기는 '+judge+'만 점수를 눌러요':'위에서 내 팀을 먼저 고르세요 (이 경기 판정: '+judge+')'));
+  else if(!TEAMS[myteam]||PLAN[m].slice(0,2).includes(TEAMS[myteam]))box.append(mk('p','',TEAMS[myteam]?'우리 팀이 토론한 경기라 누르지 않아요. '+judge+'이 눌러요':'위에서 내 팀을 먼저 고르세요 (이 경기 판정: '+judge+')'));
   else{
     const mine=load('my-'+ROOM+'-'+m), got=st.ids.includes(devid);
     box.append(mk('p','',got?'✔ 눌렀어요. 다시 누르면 바뀌어요':'더 설득한 편을 눌러 주세요'));
@@ -874,31 +897,49 @@ function voteBox(d,m,t,st){
   d.append(box);
 }
 function scores(){
-  const box=g('boards');box.textContent='';g('rank').textContent='';
+  const box=g('boards'),tabs=g('stabs');box.textContent='';tabs.textContent='';g('rank').textContent='';g('rankbox').hidden=true;
   const data=student?view:snapshot(), cur=student?now:live.now;
   if(!data)return;
-  if(drawn.length!==3){if(student)box.append(mk('p','','선생님이 주제를 뽑으면 점수판이 나와요.'));return}
-  const total={};TEAMS.forEach(t=>total[t]=0);
+  if(!ready()){if(student)box.append(mk('p','','선생님이 주제를 뽑으면 점수판이 나와요.'));return}
+  if(stab!=='r'&&!(stab<M()))stab=0;
+  const total={},played={};TEAMS.forEach(t=>{total[t]=0;played[t]=0});
   drawn.forEach((t,m)=>{
-    const d=mk('div',cur===m?'board now':'board'),st=data[m];d.append(mk('h3','',(m+1)+'경기  (판정 '+PLAN[m][2]+')'));
-    voteBox(d,m,t,st);
-    sides(t).forEach((side,k)=>{
-      const v=st.side[k].v,win=v>st.side[1-k].v,pts=(win?3:0)+st.side[k].b,team=PLAN[m][k];total[team]+=pts;
-      const c=mk('div',k?'team r':'team');c.append(mk('b','',team+' · '+side),mk('div','pts',pts+'점'),mk('div','','받은 표 '+v+(win?' (앞섬 +3)':'')));
+    const st=data[m];if(!st)return;
+    const pts=[0,1].map(k=>(st.side[k].v>st.side[1-k].v?3:0)+st.side[k].b);
+    pts.forEach((p,k)=>{total[PLAN[m][k]]+=p;played[PLAN[m][k]]++});
+  });
+  [...drawn.map((_,m)=>m),'r'].forEach(key=>{
+    const b=mk('button',stab===key?'on':'',key==='r'?'순위':(key+1)+'경기');b.setAttribute('role','tab');b.setAttribute('aria-selected',stab===key);
+    if(key!=='r'&&cur===key)b.append(mk('small','','● 지금 투표'));
+    b.onclick=()=>{stab=key;scores()};tabs.append(b)});
+  const m=stab, st=data[m];
+  if(m!=='r'&&st){
+    const d=mk('div',cur===m?'board now':'board'),mine=student&&TEAMS[myteam];
+    d.append(mk('h3','',(m+1)+'경기: '+PLAN[m][0]+' 대 '+PLAN[m][1]),mk('p','full','판정: '+PLAN[m][2]));
+    if(mine)d.append(mk('p','mine',PLAN[m].slice(0,2).includes(mine)?'우리 팀('+mine+')은 이 경기에서 토론해요':'우리 팀('+mine+')은 이 경기에서 판정해요'));
+    voteBox(d,m,drawn[m],st);
+    sides(drawn[m]).forEach((side,k)=>{
+      const v=st.side[k].v,win=v>st.side[1-k].v,pts=(win?3:0)+st.side[k].b;
+      const c=mk('div',k?'team r':'team');c.append(mk('b','',PLAN[m][k]+' · '+side),mk('div','pts',pts+'점'),mk('div','','받은 표 '+v+(win?' (앞섬 +3)':'')));
       if(!student){
         const me=get(m,k),more=mk('details');more.append(mk('summary','','선생님이 더하기'));
         const btn=(label,fn)=>{const b=mk('button','',label);b.onclick=()=>{fn();audio();tone(700,.1,'triangle',.2);hostSave();scores();
-          const x=g('boards').querySelectorAll('.team details')[m*2+k];if(x)x.open=true};more.append(b)};
+          const x=g('boards').querySelectorAll('.team details')[k];if(x)x.open=true};more.append(b)};
         btn('표 +1',()=>me.v++);btn('표 -1',()=>me.v=Math.max(0,me.v-1));
         more.append(mk('br'));BONUS.forEach(([l,n])=>btn(l,()=>me.b+=n));c.append(more);
       }
       d.append(c);
     });
     box.append(d);
-  });
-  Object.entries(total).sort((a,b)=>b[1]-a[1]).forEach(([n,p])=>g('rank').append(mk('li','',n+'  '+p+'점')));
+  }
+  if(stab!=='r')return;
+  g('rankbox').hidden=false;
+  // 경기 수가 팀마다 다르면(5팀) 경기당 평균으로 순위를 매긴다
+  const uneven=new Set(Object.values(played)).size>1, score=t=>uneven?total[t]/(played[t]||1):total[t];
+  g('ranknote').textContent=uneven?'두 번 토론한 팀이 있어서 경기당 평균 점수로 순위를 매겨요.':'';
+  [...TEAMS].sort((a,b)=>score(b)-score(a)).forEach(t=>g('rank').append(mk('li','',t+'  '+total[t]+'점'+(uneven?' (평균 '+score(t).toFixed(1).replace('.0','')+'점)':''))));
 }
-const resetAll=()=>{sc={};live.ballots={};live.now=null;live.open=[];hostSave()};
+const resetAll=()=>{sc={};live.ballots={};live.now=null;live.open=[];stab=0;hostSave()};
 g('sreset').hidden=student;
 g('sreset').onclick=e=>{
   const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 모두 지워져요';return}
@@ -906,7 +947,7 @@ g('sreset').onclick=e=>{
 };
 addEventListener('drawn',()=>{if(student)return;resetAll();i=0;connect();pickers();livebar();scores()});
 addEventListener('teams',()=>{if(!student)publish();pickers();livebar();scores()});
-addEventListener('judge',e=>{if(live.now===e.detail&&live.open.includes(e.detail))return;live.now=e.detail;if(!live.open.includes(e.detail))live.open.push(e.detail);hostSave();scores()});
+addEventListener('judge',e=>{if(live.now===e.detail&&live.open.includes(e.detail)){stab=e.detail;return scores()}live.now=stab=e.detail;if(!live.open.includes(e.detail))live.open.push(e.detail);hostSave();scores()});
 connect();
 if(!LOCAL){
   if(!ROLE)gate();
@@ -925,7 +966,7 @@ const g=id=>document.getElementById(id);
 let notes=load('notes1')||{};
 const topicOf=m=>m?drawn[m-1]:PRACTICE;
 const key=(t,k)=>t+'|'+k;
-const count=()=>drawn.length===3?3:0;
+const count=()=>ready()?M():0;
 const teamOf=(m,k)=>m?PLAN[m-1][k]:'대표';
 // 칸 목록: [id, 제목, 앞말, 뒷말, 예시]
 function fields(m){
@@ -973,7 +1014,7 @@ function matchList(){
   const s=g('nmatch'),keep=s.selectedIndex;s.textContent='';
   for(let m=0;m<=count();m++){const o=mk('option','',m?m+'경기':'연습 경기');o.value=m;s.append(o)}
   s.selectedIndex=keep>0&&keep<=count()?keep:0;
-  g('nmsg').textContent=count()?'':'1~3경기는 "실전 주제 뽑기"를 먼저 해야 나와요.';
+  g('nmsg').textContent=count()?'':'실전 경기는 "실전 주제 뽑기"를 먼저 해야 나와요.';
   sidesList();
 }
 async function download(name,nodes){
