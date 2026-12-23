@@ -78,7 +78,9 @@ button.on{outline:4px solid var(--ink)}
 .pts{font:400 56px var(--disp);font-variant-numeric:tabular-nums}
 #rank li{font:400 30px/1.8 var(--disp)}
 #livebar{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:18px}
-#livebar .row{gap:10px}#livebar p{margin:4px 0}#liveurl{word-break:break-all;font-size:16px;color:var(--sub)}
+#livebar .row{gap:10px}#livebar p{margin:4px 0}.code{font-size:56px;font-weight:700;letter-spacing:.12em;line-height:1.2;color:var(--go)}
+.join input{width:6em;font:inherit;font-size:24px;letter-spacing:.2em;text-align:center;padding:8px}
+.joinbox:not(:empty){background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
 .vote{grid-column:1/-1;background:var(--paper);border:3px solid var(--go);border-radius:8px;padding:14px;text-align:center}
 .vote p{margin:0 0 8px;font-weight:700}.vote .row{justify-content:center}
 .vote button{font-size:28px;padding:18px 22px;flex:1;min-width:220px}
@@ -220,13 +222,12 @@ body{background:#fff}nav,#show,#note>:not(#sheet){display:none!important}main{ma
 <h1>실전 토론 주제 뽑기</h1>
 <p class="note">연습 경기가 끝나고 AI 준비를 시작하기 전에 한 번 뽑아요. 경기마다 다른 주제가 나오고, 팀마다 두 경기에 나가요.</p>
 <div class="row tonly" id="teams"><b>팀 이름</b><input maxlength="10" aria-label="첫째 팀 이름" placeholder="A팀"><input maxlength="10" aria-label="둘째 팀 이름" placeholder="B팀"><input maxlength="10" aria-label="셋째 팀 이름" placeholder="C팀"></div>
-<p class="note tonly">팀 이름은 학생용 링크를 보내기 전에 정해 주세요. 비워 두면 A팀·B팀·C팀이에요.</p>
+<p class="note tonly">팀 이름은 학생이 들어오기 전에 정해 주세요. 비워 두면 A팀·B팀·C팀이에요.</p>
 <div class="row tonly"><button id="go">주제 3개 뽑기</button>
 <label><input type="checkbox" id="santa" checked> 산타 주제는 꼭 넣기</label>
 <label><input type="checkbox" id="sound" checked> 효과음</label></div>
 <div id="result" aria-live="polite"></div>
-<div class="row tonly" id="sharebox" hidden><button id="share">학생용 링크 복사</button><span id="sharemsg" role="status"></span></div>
-<p class="note tonly" id="shareurl" style="word-break:break-all;user-select:all" hidden></p>
+<div class="joinbox"></div>
 <details class="tonly">
 <summary>주제 목록 고치기</summary>
 <p class="note">한 줄에 하나씩, "편 1 vs 편 2" 모양으로 적어요. </p>
@@ -238,6 +239,7 @@ body{background:#fff}nav,#show,#note>:not(#sheet){display:none!important}main{ma
 
 <section id="note" hidden>
 <h1>준비 노트</h1>
+<div class="joinbox"></div>
 <p class="note">① 경기와 우리 편 고르기 → ② AI 코치에게 물어보기 → ③ 고른 말을 <b>내 말로</b> 적기 → ④ 저장하거나 인쇄해서 들고 나가기. 적은 것은 이 컴퓨터에 자동으로 남아요.</p>
 <div class="row">
 <label for="nmatch">경기</label><select id="nmatch"></select>
@@ -349,12 +351,12 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
 const parse=t=>t.split('\n').map(s=>s.trim()).filter(s=>s.split(/\s+vs\s+/i).length===2);
 const sides=t=>t.split(/\s+vs\s+/i);
 let topics=load('topics')||DEFAULT, drawn=load('drawn3')||[];
-// 학생용 링크로 들어온 화면에는 선생님 기능을 보이지 않는다
+// 번호를 넣고 들어온 화면에는 선생님 기능을 보이지 않는다
 const Q=new URLSearchParams(location.search), STUDENT=Q.has('room')||Q.has('t');
 if(STUDENT)document.documentElement.classList.add('student');
 const rand=()=>Math.random().toString(36).slice(2,8);
-const ROOM=STUDENT?(Q.get('room')||'').replace(/[^a-z0-9]/g,'').slice(0,12):(load('room1')||(load('live1')||{}).room||rand()+rand().slice(0,4));
-if(!STUDENT)save('room1',ROOM);
+const ROOM=STUDENT?(Q.get('room')||'').replace(/[^a-z0-9]/g,'').slice(0,12):(load('code1')||String(1000+Math.floor(Math.random()*9000)));
+if(!STUDENT)save('code1',ROOM);
 const TEAMS=['A팀','B팀','C팀'];
 const PLAN=[[0,1,2],[1,2,0],[2,0,1]].map(r=>r.map(i=>TEAMS[i]));
 function setTeams(a){
@@ -363,19 +365,11 @@ function setTeams(a){
   PLAN.forEach((row,m)=>row.forEach((_,k)=>row[k]=TEAMS[(m+k)%3]));
 }
 try{setTeams(STUDENT?JSON.parse(Q.get('team')||'null'):load('teams1'))}catch(e){}
-// 학생용 링크(?t=)로 열면 선생님이 뽑은 주제 3개를 그대로 받는다
+// 예전 링크(?t=)로 열면 선생님이 뽑은 주제 3개를 그대로 받는다
 try{const q=new URLSearchParams(location.search).get('t');if(q){
   const a=/^\d+\.\d+\.\d+$/.test(q)?q.split('.').map(n=>DEFAULT[n]):JSON.parse(q);
   if(Array.isArray(a)&&a.length===3&&a.every(t=>typeof t==='string'&&parse(t).length===1)){drawn=a;save('drawn3',a)}
 }}catch(e){}
-const shareUrl=()=>{const n=drawn.map(t=>DEFAULT.indexOf(t));
-  return location.origin+location.pathname+'?t='+(n.every(i=>i>=0)?n.join('.'):encodeURIComponent(JSON.stringify(drawn)))+'&room='+ROOM+'&team='+encodeURIComponent(JSON.stringify(TEAMS))+'#note'};
-const shareBox=()=>{$('sharebox').hidden=drawn.length!==3;$('shareurl').hidden=drawn.length!==3;if(drawn.length===3)$('shareurl').textContent=shareUrl();$('sharemsg').textContent=''};
-addEventListener('drawn',shareBox);
-$('share').onclick=async()=>{
-  try{await navigator.clipboard.writeText(shareUrl());$('sharemsg').textContent='복사했어요. 학생에게 보내면 같은 주제가 보여요.'}
-  catch(e){getSelection().selectAllChildren($('shareurl'));$('sharemsg').textContent='아래 주소를 직접 복사하세요.'}
-};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 function renderMatches(list){
   const box=$('result');box.textContent='';
@@ -500,10 +494,10 @@ function route(){
 addEventListener('hashchange',route);
 [...document.querySelectorAll('#teams input')].forEach((inp,i,all)=>{
   inp.value=TEAMS[i]==='ABC'[i]+'팀'?'':TEAMS[i];
-  inp.onchange=()=>{const a=[...all].map(x=>x.value);save('teams1',a);setTeams(a);if(drawn.length===3)renderMatches(drawn);shareBox();dispatchEvent(new Event('teams'))};
+  inp.onchange=()=>{const a=[...all].map(x=>x.value);save('teams1',a);setTeams(a);if(drawn.length===3)renderMatches(drawn);dispatchEvent(new Event('teams'))};
 });
 if(drawn.length){renderMatches(drawn);$('go').textContent='다시 뽑기'}
-fillTopics();route();shareBox();
+fillTopics();route();
 </script>
 <script>
 (()=>{
@@ -781,7 +775,7 @@ function receive(d){
     const before=JSON.stringify([drawn,TEAMS]);
     if(Array.isArray(d.drawn)&&d.drawn.every(t=>typeof t==='string'&&parse(t).length===1))drawn=d.drawn;
     if(Array.isArray(d.teams))setTeams(d.teams);
-    if(JSON.stringify([drawn,TEAMS])!==before){if(drawn.length===3)renderMatches(drawn);dispatchEvent(new Event('teams'))}
+    if(JSON.stringify([drawn,TEAMS])!==before){if(drawn.length===3){renderMatches(drawn);fillTopics()}dispatchEvent(new Event('teams'))}
     view=d.view;
     const jump=Number.isInteger(d.now)&&d.now!==now;now=d.now;
     livebar();scores();
@@ -807,12 +801,36 @@ function connect(){
   const tag=document.createElement('script');tag.src='supabase.js';tag.onload=go;
   tag.onerror=()=>{status='CHANNEL_ERROR';joined=false;livebar()};document.head.append(tag);
 }
+function joinForm(label){
+  const f=mk('form','row join'),inp=document.createElement('input'),b=mk('button','','들어가기'),msg=mk('span','');
+  inp.inputMode='numeric';inp.maxLength=4;inp.placeholder='0000';inp.setAttribute('aria-label','4자리 번호');
+  f.append(mk('b','',label),inp,b,msg);
+  f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim();
+    if(!/^\d{4}$/.test(c)){msg.textContent='숫자 4개를 넣어 주세요.';return}
+    location.href=location.pathname+'?room='+c+'#score'};
+  return f;
+}
+function codeInfo(box){
+  box.append(mk('b','','학생 입장 번호'),mk('div','code',ROOM),mk('p','','학생은 이 게임을 열고 "점수판"에서 번호를 넣어요. 이 화면은 닫지 마세요.'));
+}
+function joinbox(){
+  document.querySelectorAll('.joinbox').forEach(box=>{
+    box.textContent='';if(location.protocol==='file:')return;
+    const inDraw=box.closest('section').id==='draw';
+    if(student){if(!view&&!inDraw)box.append(mk('p','','선생님 화면을 기다리는 중이에요. 번호('+ROOM+')가 맞는지 확인해 주세요.'),joinForm('번호 다시 넣기'));return}
+    if(drawn.length!==3)box.append(joinForm('학생이면 선생님 화면의 4자리 번호'));
+    else if(inDraw)codeInfo(box);
+  });
+}
 function livebar(){
+  joinbox();
   const bar=g('livebar');bar.textContent='';
-  bar.hidden=location.protocol==='file:'||(!student&&drawn.length!==3);if(bar.hidden)return;
-  const conn=!ROOM?'선생님께 새 학생용 링크를 받아 주세요.':status==='SUBSCRIBED'?'🟢 연결됐어요':status&&status!=='CLOSED'?'🔴 연결이 안 돼요. 손들기로 진행해도 돼요':'⏳ 연결하는 중이에요';
+  bar.hidden=location.protocol==='file:';if(bar.hidden)return;
+  if(!student&&drawn.length!==3){bar.append(joinForm('학생이면 선생님 화면의 4자리 번호'),mk('p','','선생님은 "실전 주제 뽑기"에서 주제를 뽑으면 번호가 나와요.'));return}
+  const conn=status==='SUBSCRIBED'?'🟢 연결됐어요':status&&status!=='CLOSED'?'🔴 연결이 안 돼요. 손들기로 진행해도 돼요':'⏳ 연결하는 중이에요';
   bar.append(mk('p','',conn));
-  if(!student){bar.append(mk('p','','학생용 링크로 들어온 학생이 누른 점수가 여기에 모여요. 이 화면은 닫지 마세요.'));return}
+  if(!student){codeInfo(bar);const m=mk('details');m.append(mk('summary','','학생 화면으로 들어가기'),joinForm('선생님 번호'));bar.append(m);return}
+  if(!view){bar.append(mk('p','','선생님 화면을 기다리는 중이에요. 번호('+ROOM+')가 맞는지 확인해 주세요.'),joinForm('번호 다시 넣기'));return}
   const row=mk('div','row');row.append(mk('b','','내 팀:'));
   TEAMS.forEach((t,i)=>{const b=mk('button',myteam===i?'on':'',t);b.setAttribute('aria-pressed',myteam===i);
     b.onclick=()=>{myteam=i;save('team-'+ROOM,i);livebar();scores()};row.append(b)});
@@ -835,8 +853,8 @@ function voteBox(d,m,t,st){
 function scores(){
   const box=g('boards');box.textContent='';g('rank').textContent='';
   const data=student?view:snapshot(), cur=student?now:live.now;
-  if(!data){box.append(mk('p','','선생님 화면을 기다리고 있어요. 잠시만요.'));return}
-  if(drawn.length!==3){box.append(mk('p','','주제를 먼저 뽑으면 경기별 점수판이 나와요.'));return}
+  if(!data)return;
+  if(drawn.length!==3){if(student)box.append(mk('p','','선생님이 주제를 뽑으면 점수판이 나와요.'));return}
   const total={};TEAMS.forEach(t=>total[t]=0);
   drawn.forEach((t,m)=>{
     const d=mk('div',cur===m?'board now':'board'),st=data[m];d.append(mk('h3','',(m+1)+'경기  (판정 '+PLAN[m][2]+')'));
