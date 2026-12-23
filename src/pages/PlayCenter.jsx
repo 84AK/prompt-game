@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase';
 import promptThumb from '../assets/thumbnail/prompt.png';
 import fewShotThumb from '../assets/thumbnail/few-shot.png';
 import rctfThumb from '../assets/thumbnail/rctf-game.png';
+import debateThumb from '../assets/thumbnail/debate.svg';
 
 const PLAYABLE_GAMES = [
   {
@@ -50,6 +51,21 @@ const PLAYABLE_GAMES = [
     category: 'prompt',
     is_popular: true,
     thumbnail_url: rctfThumb
+  },
+  {
+    id: 'debate-battle',
+    title: 'AI 코치 토론 배틀',
+    description: '주제를 뽑아 두 편으로 나누고, AI 코치와 준비한 뒤 입론·질문·반박으로 겨루는 말하기 수업입니다.',
+    icon_name: 'MessageSquare',
+    color: 'bg-indigo-50/40',
+    border_color: 'border-indigo-100/50',
+    icon_color: 'text-indigo-500',
+    tag: '토론',
+    category: 'prompt',
+    is_popular: true,
+    thumbnail_url: debateThumb,
+    // 별도 화면(public/debate). 게임 DB가 없어 소개서·좋아요는 두지 않는다
+    href: '/debate/index.html'
   }
 ];
 
@@ -237,8 +253,8 @@ const PlayCenter = () => {
     }
   };
 
-  const handleShare = (gameId) => {
-    const shareUrl = `${window.location.origin}/game/${gameId}`;
+  const handleShare = (gameId, href) => {
+    const shareUrl = `${window.location.origin}${href || `/game/${gameId}`}`;
     navigator.clipboard.writeText(shareUrl)
       .then(() => {
         showToast('📋 게임 공유 링크가 클립보드에 복사되었습니다!');
@@ -371,8 +387,8 @@ const PlayCenter = () => {
           </p>
         </div>
 
-        {/* Bento Grid layout for 3 games */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+        {/* Bento Grid layout (2 x 2) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
           {gamesList.map((game, idx) => {
             const gameLikes = likes[game.id] || 0;
             return (
@@ -412,21 +428,24 @@ const PlayCenter = () => {
                   {/* Action Buttons */}
                   <div className="flex gap-2.5">
                     <button
-                      onClick={() => navigate(`/game/${game.id}`)}
+                      onClick={() => game.href ? window.location.assign(game.href) : navigate(`/game/${game.id}`)}
                       className="flex-1 py-3 bg-gray-900 hover:bg-brand-primary text-white rounded-2xl text-xs font-black shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       🚀 바로 시작
                     </button>
+                    {!game.href && (
                     <button
                       onClick={() => navigate(`/game/${game.id}/intro`)}
                       className="flex-1 py-3 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-2xl text-xs font-black shadow-sm transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       📖 소개서 보기
                     </button>
+                    )}
                   </div>
 
                   {/* Social actions */}
                   <div className="flex items-center justify-end gap-1 text-gray-400">
+                    {!game.href && (
                     <button
                       onClick={() => handleLike(game.id)}
                       className="p-2 hover:bg-red-50 hover:text-red-500 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
@@ -435,9 +454,10 @@ const PlayCenter = () => {
                       <Heart size={16} className={likedGames[game.id] ? 'fill-red-500 text-red-500' : ''} />
                       <span className="text-xs font-black">{gameLikes}</span>
                     </button>
+                    )}
 
                     <button
-                      onClick={() => handleShare(game.id)}
+                      onClick={() => handleShare(game.id, game.href)}
                       className="p-2 hover:bg-gray-100 hover:text-brand-secondary rounded-xl transition-all cursor-pointer"
                       title="링크 공유"
                     >
