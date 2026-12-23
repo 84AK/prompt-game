@@ -170,7 +170,7 @@ html:not(.student) .sonly,#script{display:none}
 #pcsend{background:var(--go);color:#fff;border-radius:.8cqw;padding:.6cqw 1.4cqw;font-weight:700;transition:transform .15s}#pcsend.press{transform:scale(.85);filter:brightness(1.4)}
 #nform h3{font:400 26px var(--disp);margin:24px 0 2px}
 #nform .f{margin:10px 0}#nform .f label{display:block}#nform .ex{display:block;color:var(--sub);font-size:16px}
-#nform input{width:100%;font:18px/1.6 var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+#nform textarea{min-height:150px}#nform input{width:100%;font:18px/1.6 var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 #nform input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
 #sheet,.sheets{background:#fff}
 .sh{border:2px solid var(--line);border-radius:6px;padding:20px;margin:12px 0;word-break:keep-all}
@@ -271,7 +271,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <section id="note" hidden>
 <h1>준비 노트</h1>
 <div class="joinbox"></div>
-<p class="note">① 경기와 우리 편 고르기 → ② AI 코치에게 물어보기 → ③ 고른 말을 <b>내 말로</b> 적기 → ④ 저장하거나 인쇄해서 들고 나가기. 적은 것은 이 컴퓨터에 자동으로 남아요.</p>
+<p class="note">① 경기와 우리 편 고르기 → ② AI 코치에게 물어보기 → ③ 고른 말을 <b>내 말로</b> 적기(AI의 "내 준비표"를 붙여 넣어도 돼요. 낱말만 적어도, 문장으로 적어도 돼요) → ④ 저장하거나 인쇄해서 들고 나가기. 적은 것은 이 컴퓨터에 자동으로 남아요.</p>
 <div class="row">
 <label for="nmatch">경기</label><select id="nmatch"></select>
 <label for="nside">우리 편</label><select id="nside"></select>
@@ -513,6 +513,7 @@ function fillPrompt(){
   "왜냐하면 ___ 때문입니다."
 2단계 질문
   "상대편에게 질문하겠습니다. 만약 ___라면 어떻게 하실 건가요?"
+  번호를 2개 고르면 질문 1, 질문 2가 된다고 알려 줘.
 3단계 답변
   상대가 물을 것 같은 질문 1개를 먼저 보여 줘.
   "좋은 질문입니다. 저희 생각은 ___입니다."
@@ -532,9 +533,19 @@ function fillPrompt(){
 잘한 점 1개, 고치면 좋은 점은 2개까지만. 각각 "네가 한 말 → 왜 약한지 → 어떻게 고칠지"를 짧게 말하고 다시 써 보게 해. 고친 문장은 대신 쓰지 마.
 
 ■ 내 준비표
-내가 말한 것만 모아 아래 모양으로 보여 줘. 내가 말하지 않은 칸은 비워 두고, 새 내용을 지어 넣지 마.
-1) 주장과 이유  2) 상대에게 할 질문  3) 답변  4) 반박
-마지막에 "이 내용을 '준비 노트'에 옮겨 적으세요. 화면을 덮고 한 번 소리 내어 말해 보면 끝!"
+내가 고르거나 말한 것만 모아, 아래 줄 이름을 바꾸지 말고 코드 상자 하나에 한 줄에 하나씩 보여 줘. 예상 질문과 반박할 상대 말은 네가 보여 준 것을 적어도 돼. 내 말이 없는 줄은 : 뒤를 비워 두고, 새 내용을 지어 넣지 마.
+입론 이유:
+질문 1:
+예상 질문 1:
+내 답 1:
+질문 2:
+예상 질문 2:
+내 답 2:
+자유 토론 말 1:
+자유 토론 말 2:
+반박할 상대 말:
+내 반박:
+마지막에 "이 상자를 복사해서 '준비 노트'의 붙여넣기 칸에 넣고 '칸에 넣기'를 누르세요. 화면을 덮고 한 번 소리 내어 말해 보면 끝!"
 
 ■ 언제든 쓰는 말
 - "뜻 ○○": 아래 뜻을 2~3문장으로 풀고 우리 주제로 예 하나
@@ -1045,23 +1056,45 @@ const topicOf=m=>m?drawn[m-1]:PRACTICE;
 const key=(t,k)=>t+'|'+k;
 const count=()=>ready()?M():0;
 const teamOf=(m,k)=>m?PLAN[m-1][k]:'대표';
-// 칸 목록: [id, 제목, 앞말, 뒷말, 예시]
-function fields(m){
-  return [['입론'],['why','왜냐하면',' 때문입니다.','덜 느끼해서 여러 개 먹을 수 있기'],
-  ['질문'],...(m?[1,2]:[1]).map(n=>['q'+n,'만약',' 라면 어떻게 하실 건가요?',n===1?'식은 뒤에 먹는다':'팥을 싫어하는 친구가 있다']),
-  ['답변 (받을 것 같은 질문)'],...[1,2].flatMap(n=>[['eq'+n,'상대 질문:','',n===1?'팥 알갱이를 싫어하면요?':'너무 뜨겁지 않나요?'],['ea'+n,'좋은 질문입니다. 저희 생각은','입니다.',n===1?'고운 팥을 권하는 것':'식혀서 먹으면 더 고소하다는 것']]),
-  ['반박 (예상: 경기 때 상대 말을 듣고 고쳐요)'],['r1','상대편은','라고 하셨습니다.','차가워도 맛있다'],['r2','하지만','입니다.','붕어빵은 따뜻할 때 먹는 간식']];
+// 칸 목록: 경기 순서대로. [제목] 또는 [id, 이름, 앞말, 뒷말, 예시]
+function fields(m,k){
+  const out=[['① 입론'],['why','입론 이유','왜냐하면',' 때문입니다.','덜 느끼해서 여러 개 먹을 수 있기']];
+  const nums=['②','③'];
+  (m?[1,2]:[1]).forEach((n,i)=>{
+    const ask=[['q'+n,'질문 '+n+' (내가 물어요)','만약',' 라면 어떻게 하실 건가요?',n===1?'식은 뒤에 먹는다':'팥을 싫어하는 친구가 있다']];
+    const ans=[['eq'+n,'예상 질문 '+n+' (상대가 물어요)','상대 질문:','',n===1?'팥 알갱이를 싫어하면요?':'너무 뜨겁지 않나요?'],['ea'+n,'내 답 '+n,'좋은 질문입니다. 저희 생각은','입니다.',n===1?'고운 팥을 권하는 것':'식혀서 먹으면 더 고소하다는 것']];
+    out.push([nums[i]+' 질문·답 '+n+(k?' (답하고 나서 물어요)':' (먼저 물어요)')],...(k?[...ans,...ask]:[...ask,...ans]));
+  });
+  if(m)out.push(['④ 자유 토론 (남는 말, 안 적어도 돼요)'],['x1','남는 말 1','','','식은 붕어빵은 다시 데우면 돼요'],['x2','남는 말 2','','','팥은 덜 달게 만들 수도 있어요']);
+  out.push([(m?'⑤':'③')+' 반박 (예상: 경기 때 상대 말을 듣고 고쳐요)'],['r1','반박할 상대 말','상대편은','라고 하셨습니다.','차가워도 맛있다'],['r2','내 반박','하지만','입니다.','붕어빵은 따뜻할 때 먹는 간식']);
+  return out;
+}
+// 완성한 문장을 적으면 그대로, 낱말만 적으면 앞말·뒷말을 붙여요
+const whole=v=>/([.?!？]|니다|(?<![필중수주])요|까)["'”’]?$/.test(v.trim());
+// AI 코치의 "내 준비표" 줄 이름 → 칸
+const LABEL={'입론이유':'why','질문1':'q1','질문2':'q2','예상질문1':'eq1','예상질문2':'eq2','내답1':'ea1','내답2':'ea2','자유토론말1':'x1','자유토론말2':'x2','반박할상대말':'r1','내반박':'r2'};
+function parsePrep(text){
+  const out={};
+  text.split('\n').forEach(line=>{
+    const t=line.replace(/\*\*|`/g,'').replace(/^[\s>#|•·*-]+/,'').replace(/^\d+\s*[.)]\s*/,'');
+    const x=t.match(/^([^:：]{2,14})[:：](.*)$/);if(!x)return;
+    const id=LABEL[x[1].replace(/\s/g,'')],v=x[2].trim();
+    if(id&&v&&!/^[\s_\-–—()]*$|^\(?(비어|없음|빈칸)/.test(v))out[id]=v;
+  });
+  return out;
 }
 function sheet(m,k){
   const t=topicOf(m),side=sides(t)[k],v=notes[key(t,k)]||{};
   const d=mk('div','sh');d.append(mk('h3','',(m?m+'경기':'연습 경기')+' 준비 노트 · '+teamOf(m,k)));
   d.append(mk('p','','주제: '+t),mk('p','','우리 편: '+side),mk('p','','이름: ______________'));
-  d.append(mk('h4','','입론'),mk('p','','저희는 "'+side+'"라고 생각합니다.'));
-  let first=true;
-  fields(m).forEach(f=>{
-    if(f.length===1){if(!first)d.append(mk('h4','',f[0]));first=false;return}
-    const [id,pre,post]=f,p=mk('p','',pre+' ');
-    p.append(v[id]?mk('span','w',v[id]):mk('span','blank','\u00a0'),document.createTextNode(post));d.append(p);
+  fields(m,k).forEach((f,i)=>{
+    if(f.length===1){d.append(mk('h4','',f[0]));if(!i)d.append(mk('p','','저희는 "'+side+'"라고 생각합니다.'));return}
+    const [id,name,pre,post]=f;let w=(v[id]||'').trim();
+    if(id==='why')w=w.replace(/\s*때문$/,'');
+    if(id[0]==='x'&&!w)return;
+    if(w&&whole(w)){const p=mk('p','',id.startsWith('eq')?pre+' ':'');p.append(mk('span','w',w));d.append(p);return}
+    const p=mk('p','',pre+' ');
+    p.append(w?mk('span','w',w):mk('span','blank','\u00a0'),document.createTextNode(post));d.append(p);
   });
   d.append(mk('p','','그래서 저희 편이 더 설득력 있습니다!'));
   return d;
@@ -1071,13 +1104,25 @@ const cur=()=>[+g('nmatch').value,+g('nside').value];
 function preview(){const [m,k]=cur();g('sheet').textContent='';g('sheet').append(sheet(m,k))}
 function form(){
   const [m,k]=cur(),t=topicOf(m),box=g('nform');box.textContent='';
-  box.append(mk('h3','','입론'),mk('p','','저희는 "'+sides(t)[k]+'"라고 생각합니다. (이 문장은 그대로 말해요)'));
-  let first=true;
-  fields(m).forEach(f=>{
-    if(f.length===1){if(!first)box.append(mk('h3','',f[0]));first=false;return}
-    const [id,pre,post,ex]=f,d=mk('div','f'),l=mk('label','',pre+' ___ '+post),inp=mk('input');
+  const set=(id,val)=>{const kk=key(t,k);(notes[kk]||(notes[kk]={}))[id]=val;save('notes1',notes);preview()};
+  const pw=mk('div','f'),pl=mk('label','','AI 코치의 "내 준비표"를 그대로 붙여 넣기 (칸이 저절로 채워져요)'),ta=mk('textarea'),btn=mk('button','','칸에 넣기'),msg=mk('p','ex');
+  ta.id='npaste';pl.htmlFor=ta.id;ta.value=(notes[key(t,k)]||{}).paste||'';ta.placeholder='입론 이유: …\n질문 1: …\n예상 질문 1: …\n내 답 1: …';
+  btn.type='button';msg.setAttribute('role','status');
+  ta.oninput=()=>{set('paste',ta.value);btn.dataset.sure='';btn.textContent='칸에 넣기'};
+  btn.onclick=()=>{
+    const found=Object.entries(parsePrep(ta.value)).filter(([id])=>g('n_'+id));
+    if(!found.length){msg.textContent='"입론 이유:" 같은 줄 이름을 찾지 못했어요. AI에게 "내 준비표를 줄 이름 그대로 다시 보여 줘"라고 하세요.';return}
+    const changed=found.filter(([id,v])=>g('n_'+id).value.trim()&&g('n_'+id).value.trim()!==v).length;
+    if(changed&&btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='한 번 더 누르면 바꿔요';msg.textContent='이미 적은 칸 '+changed+'개가 붙여 넣은 내용으로 바뀌어요.';return}
+    found.forEach(([id,v])=>{g('n_'+id).value=v;set(id,v)});
+    btn.dataset.sure='';btn.textContent='칸에 넣기';msg.textContent=found.length+'칸을 채웠어요. 내 말인지 읽고 고쳐 보세요.';
+  };
+  pw.append(pl,ta,btn,msg);box.append(pw);
+  fields(m,k).forEach((f,i)=>{
+    if(f.length===1){box.append(mk('h3','',f[0]));if(!i)box.append(mk('p','','저희는 "'+sides(t)[k]+'"라고 생각합니다. (이 문장은 그대로 말해요)'));return}
+    const [id,name,pre,post,ex]=f,d=mk('div','f'),l=mk('label','',name+(pre?' — '+pre+' ___ '+post:'')),inp=mk('input');
     inp.id='n_'+id;l.htmlFor=inp.id;inp.value=(notes[key(t,k)]||{})[id]||'';
-    inp.oninput=()=>{const kk=key(t,k);(notes[kk]||(notes[kk]={}))[id]=inp.value;save('notes1',notes);preview()};
+    inp.oninput=()=>set(id,inp.value);
     d.append(l,mk('span','ex','예) '+ex),inp);box.append(d);
   });
   preview();
