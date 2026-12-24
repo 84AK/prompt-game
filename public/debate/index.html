@@ -13,9 +13,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body)}
 main{max-width:1100px;margin:0 auto;padding:20px 20px 60px}
-nav{display:flex;gap:6px 28px;border-bottom:3px solid var(--line);flex-wrap:wrap}
-nav a{font-family:var(--disp);font-size:28px;color:var(--sub);text-decoration:none;padding:8px 2px;border-bottom:5px solid transparent;margin-bottom:-3px}
-nav a[aria-current="page"]{color:var(--ink);border-color:var(--go)}
+nav{display:flex;flex-wrap:wrap;background:var(--go);margin:-20px -8px 16px;padding:8px 0;box-shadow:0 0 0 100vmax var(--go);clip-path:inset(0 -100vmax)}
+nav a{font-family:var(--disp);color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px}
+nav a[aria-current="page"]{background:#fff;color:var(--go)}
+nav a:hover:not([aria-current]){background:rgba(255,255,255,.16)}
+nav a:focus-visible{outline-color:#fff;outline-offset:-3px}
 a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--go);outline-offset:3px}
 h1{font:400 clamp(30px,4.6vw,52px)/1.2 var(--disp);margin:24px 0 12px;text-wrap:balance}
 h2{font:400 30px/1.3 var(--disp);margin:36px 0 10px}
@@ -71,7 +73,8 @@ label{font-weight:600}
 .stages{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;padding:0;margin:0 0 14px}
 .stages li{font:400 22px var(--disp);color:var(--sub);border-bottom:4px solid var(--line)}
 .stages li.on{color:var(--ink);border-color:var(--go)}
-nav{column-gap:18px}nav a{font-size:22px}
+nav{gap:4px}nav a{font-size:21px}
+@media (min-width:1000px){nav{justify-content:center;gap:2px;margin-inline:-20px}nav a{font-size:18px;padding:4px 8px}}
 #turn{border-radius:10px;padding:18px;text-align:center;background:var(--go);color:#fff}
 #turn.a{background:var(--a);color:var(--a-ink)}#turn.b{background:var(--b);color:var(--b-ink)}
 #lstage{font:400 28px var(--disp)}#lwho{font:400 clamp(30px,4.6vw,52px)/1.3 var(--disp);word-break:keep-all}
@@ -115,7 +118,7 @@ html:not(.student) .sonly,#script{display:none}
 #teams input{width:8em;font:inherit;padding:6px 10px}
 #tcount{font:inherit;padding:6px 10px}
 #trow{margin-bottom:18px;column-gap:12px}#replaybox{margin:14px 0 4px}#replaybox[hidden]{display:none}#teams{row-gap:10px}
-#stabs{gap:6px;flex-wrap:nowrap;border-bottom:4px solid var(--go);margin-bottom:18px}#stabs button{white-space:nowrap}@media (max-width:640px){#stabs button{flex:1;font-size:18px;padding:10px 2px}#stabs small{font-size:12px}}#stabs button{font-size:22px;padding:10px 18px;margin:0;border-radius:8px 8px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-bottom:0}
+#stabs{gap:6px;flex-wrap:nowrap;border-bottom:4px solid var(--go);margin-bottom:18px}#stabs button{white-space:nowrap}@media (max-width:640px){#stabs button{flex:1;min-width:0;font-size:16px;padding:10px 2px}#stabs small{font-size:12px}}#stabs button{font-size:22px;padding:10px 18px;margin:0;border-radius:8px 8px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-bottom:0}
 #stabs button.on{background:var(--go);color:var(--go-ink,#fff);border-color:var(--go)}#stabs small{display:block;font-size:14px;font-weight:700}
 .board .mine{grid-column:1/-1;margin:0;font-size:20px}
 @media (max-width:640px){.vs{grid-template-columns:1fr}.mid{justify-self:center}ol.steps li{grid-template-columns:4em 1fr}ol.steps li span:last-child{grid-column:1/-1}}
@@ -169,6 +172,11 @@ html:not(.student) .sonly,#script{display:none}
 #pctext::after{content:'|';animation:caret 1s steps(1) infinite}@keyframes caret{50%{opacity:0}}
 #pcsend{background:var(--go);color:#fff;border-radius:.8cqw;padding:.6cqw 1.4cqw;font-weight:700;transition:transform .15s}#pcsend.press{transform:scale(.85);filter:brightness(1.4)}
 #nform h3{font:400 26px var(--disp);margin:24px 0 2px}
+#ntabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:4px solid var(--go);margin:14px 0}
+#ntabs button{font-size:20px;padding:8px 12px;background:var(--paper);color:var(--sub);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0}
+#ntabs button[aria-selected="true"]{background:var(--go);border-color:var(--go);color:#fff}
+@media (max-width:640px){#ntabs button{flex:1 0 30%;font-size:18px;padding:8px 4px}}
+@media screen{#note:not(.done) .fin{display:none}}
 #nform .f{margin:10px 0}#nform .f label{display:block}#nform .ex{display:block;color:var(--sub);font-size:16px}
 #nform textarea{min-height:150px}#nform input{width:100%;font:18px/1.6 var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 #nform input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
@@ -278,16 +286,16 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <section id="note" hidden>
 <h1>준비 노트</h1>
 <div class="joinbox"></div>
-<p class="note">① 경기와 우리 편 고르기 → ② AI 코치에게 물어보기 → ③ 고른 말을 <b>내 말로</b> 적기(AI의 "내 준비표"를 붙여 넣어도 돼요. 낱말만 적어도, 문장으로 적어도 돼요) → ④ 저장하거나 인쇄해서 들고 나가기. 적은 것은 이 컴퓨터에 자동으로 남아요.</p>
+<p class="note">경기와 우리 편을 고르고, 탭을 하나씩 채워요. <b>내 말로</b> 적어요(낱말만 적어도 돼요). 적은 것은 이 컴퓨터에 자동으로 남아요.</p>
 <div class="row">
 <label for="nmatch">경기</label><select id="nmatch"></select>
 <label for="nside">우리 편</label><select id="nside"></select>
 </div>
 <div id="nform"></div>
-<p><a class="golink" href="#rehearse">이 노트로 연습해 보기 →</a></p>
-<h2>완성본 미리 보기</h2>
-<div class="row"><button id="nsave">이 노트 저장</button><button id="nprint">인쇄</button><button class="plain" id="nall">적은 노트 모두 저장</button><span id="nmsg" role="status"></span></div>
-<div id="sheet"></div>
+<p class="fin"><a class="golink" href="#rehearse">이 노트로 연습해 보기 →</a></p>
+<h2 class="fin">완성본 미리 보기</h2>
+<div class="row fin"><button id="nsave">이 노트 저장</button><button id="nprint">인쇄</button><button class="plain" id="nall">적은 노트 모두 저장</button><span id="nmsg" role="status"></span></div>
+<div id="sheet" class="fin"></div>
 </section>
 
 <section id="rehearse" hidden>
@@ -1071,7 +1079,7 @@ pickers();livebar();scores();
 <script>
 (()=>{
 const g=id=>document.getElementById(id);
-let notes=load('notes1')||{};
+let notes=load('notes1')||{},ntab=0;
 const topicOf=m=>m?drawn[m-1]:PRACTICE;
 const key=(t,k)=>t+'|'+k;
 const count=()=>ready()?M():0;
@@ -1133,14 +1141,26 @@ function form(){
     found.forEach(([id,v])=>{g('n_'+id).value=v;set(id,v)});
     btn.dataset.sure='';btn.textContent='칸에 넣기';msg.textContent=found.length+'칸을 채웠어요. 내 말인지 읽고 고쳐 보세요.';
   };
-  pw.append(pl,ta,btn,msg);box.append(pw);
+  pw.append(pl,ta,btn,msg);
+  const names=['붙여넣기','① 입론','② 내 질문','③ 예상 질문','④ 반박','완성·저장'],bar=mk('div'),panes=names.map(()=>mk('div'));
+  bar.id='ntabs';bar.setAttribute('role','tablist');
+  const open=n=>{
+    ntab=n;
+    panes.forEach((p,i)=>{p.hidden=i!==n;bar.children[i].setAttribute('aria-selected',i===n)});
+    g('note').classList.toggle('done',n===names.length-1);
+  };
+  names.forEach((name,i)=>{const b=mk('button','',name);b.type='button';b.setAttribute('role','tab');b.onclick=()=>open(i);bar.append(b);panes[i].setAttribute('role','tabpanel')});
+  box.append(bar,...panes);panes[0].append(pw);
+  let pane=panes[0],at=0;
   fields().forEach((f,i)=>{
-    if(f.length===1){box.append(mk('h3','',f[0]));if(!i)box.append(mk('p','','저희는 "'+sides(t)[k]+'"라고 생각합니다. (이 문장은 그대로 말해요)'));return}
+    if(f.length===1){pane=panes[++at];pane.append(mk('h3','',f[0]));if(!i)pane.append(mk('p','','저희는 "'+sides(t)[k]+'"라고 생각합니다. (이 문장은 그대로 말해요)'));return}
     const [id,name,pre,post,ex]=f,d=mk('div','f'),l=mk('label','',name+(pre?' — '+pre+' ___ '+post:'')),inp=mk('input');
     inp.id='n_'+id;l.htmlFor=inp.id;inp.value=(notes[key(t,k)]||{})[id]||'';
     inp.oninput=()=>set(id,inp.value);
-    d.append(l,mk('span','ex','예) '+ex),inp);box.append(d);
+    d.append(l,mk('span','ex','예) '+ex),inp);pane.append(d);
   });
+  panes.slice(0,-1).forEach((p,i)=>{const b=mk('button','','다음: '+names[i+1]+' →');b.type='button';b.onclick=()=>{open(i+1);bar.scrollIntoView()};p.append(b)});
+  open(ntab);
   preview();
 }
 function sidesList(){
