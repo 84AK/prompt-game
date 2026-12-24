@@ -13,12 +13,25 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body)}
 main{max-width:1100px;margin:0 auto;padding:20px 20px 60px}
-nav{display:flex;flex-wrap:wrap;background:var(--go);margin:-20px -8px 36px;padding:12px 0;box-shadow:0 0 0 100vmax var(--go);clip-path:inset(0 -100vmax)}
-nav a{font-family:var(--disp);color:#fff;text-decoration:none;padding:6px 12px;border-radius:6px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1)}
-nav a[aria-current="page"]{background:#fff;border-color:#fff;color:var(--go)}
-nav a:hover:not([aria-current]){background:rgba(255,255,255,.28)}
-nav a[hidden]{display:none}
-nav a:focus-visible{outline-color:#fff;outline-offset:-3px}
+nav{margin:-20px -8px 36px}
+nav a{font-family:var(--disp);font-size:18px;line-height:1;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;height:44px;padding:0 16px;white-space:nowrap}
+nav .top,nav .sub{box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);background:var(--band)}
+nav .top{--band:var(--go);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 0}
+nav .utils{display:flex;gap:8px}
+nav .navutil{color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:8px}
+nav .homebtn{background:#ffd54a;border-color:#ffd54a;color:#12261d}
+nav .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0;background:rgba(0,0,0,.24);border-radius:8px}
+nav .cats a{color:#fff;border-radius:8px;min-width:128px}
+nav .cats a.on{background:#fff;color:var(--go)}
+nav .sub{--band:#fff;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 0}
+nav .sub[hidden]{display:none}
+nav .sub a{color:#41544b;border-radius:8px}
+nav .sub a[aria-current="page"]{background:var(--go);color:#fff}
+nav .navutil:hover{filter:brightness(1.08)}
+nav .cats a:hover:not(.on){background:rgba(255,255,255,.16)}
+nav .sub a:hover:not([aria-current]){background:#e7efeb}
+nav .top a:focus-visible{outline-color:#fff;outline-offset:-3px}
+@media screen and (max-width:640px){nav .utils,nav .cats{width:100%}nav .navutil{flex:1}nav a{padding:0 4px;font-size:17px}nav .cats a{min-width:0}nav .sub{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px 0}nav .sub[hidden]{display:none}nav .sub a{background:#eef3f0}}
 a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--go);outline-offset:3px}
 h1{font:400 clamp(30px,4.6vw,52px)/1.2 var(--disp);margin:24px 0 12px;text-wrap:balance}
 h2{font:400 30px/1.3 var(--disp);margin:36px 0 10px}
@@ -74,10 +87,6 @@ label{font-weight:600}
 .stages{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;padding:0;margin:0 0 14px}
 .stages li{font:400 22px var(--disp);color:var(--sub);border-bottom:4px solid var(--line)}
 .stages li.on{color:var(--ink);border-color:var(--go)}
-nav{gap:8px}nav a{font-size:21px}
-@media (min-width:1000px){nav{justify-content:center;gap:6px;margin-inline:-20px}nav a{font-size:18px;padding:5px 7px}}
-@media screen and (min-width:1240px){nav{margin-inline:-70px}}
-@media screen and (max-width:640px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav a{display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all;font-size:17px;line-height:1.25;min-height:44px;padding:4px}nav a[hidden]{display:none}}
 #turn{border-radius:10px;padding:18px;text-align:center;background:var(--go);color:#fff}
 #turn.a{background:var(--a);color:var(--a-ink)}#turn.b{background:var(--b);color:var(--b-ink)}
 #lstage{font:400 28px var(--disp)}#lwho{font:400 clamp(30px,4.6vw,52px)/1.3 var(--disp);word-break:keep-all}
@@ -205,7 +214,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <body>
 <div id="gate" hidden></div>
 <main>
-<nav><a href="/play" id="home">← 게임 센터</a><a href="#practice">연습 주제</a><a href="#words">토론 낱말</a><a href="#demo">진행 시범</a><a href="#steps">연습 순서</a><a href="#coach">AI 코치 프롬프트</a><a href="#draw">실전 주제 뽑기</a><a href="#note">준비 노트</a><a href="#rehearse">연습해 보기</a><a href="#live">경기 진행</a><a href="#score">점수판</a></nav>
+<nav aria-label="메뉴"><div class="top"><div class="utils"><a href="/play" id="home" class="navutil">← 게임 센터</a></div><div class="cats"><a href="#practice">① 배우기</a><a href="#draw">② 준비하기</a><a href="#live">③ 경기하기</a></div></div><div class="sub" hidden><a href="#practice">연습 주제</a><a href="#words">토론 낱말</a><a href="#demo">진행 시범</a><a href="#steps">연습 순서</a></div><div class="sub" hidden><a href="#draw">실전 주제 뽑기</a><a href="#coach">AI 코치 프롬프트</a><a href="#note">준비 노트</a><a href="#rehearse">연습해 보기</a></div><div class="sub" hidden><a href="#live">경기 진행</a><a href="#score">점수판</a></div></nav>
 <div id="codebar" class="tonly" hidden></div>
 
 <section id="practice">
@@ -620,7 +629,11 @@ function route(){
   const ids=['practice','words','demo','steps','coach','draw','note','rehearse','live','score'];
   const cur=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
   ids.forEach(id=>$(id).hidden=id!==cur);
-  document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav .sub').forEach((box,n)=>{
+    let here=false;
+    box.querySelectorAll('a').forEach(a=>a.getAttribute('href')==='#'+cur?(here=true,a.setAttribute('aria-current','page')):a.removeAttribute('aria-current'));
+    box.hidden=!here;document.querySelectorAll('nav .cats a')[n].classList.toggle('on',here);
+  });
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -1071,7 +1084,9 @@ connect();
 if(!LOCAL){
   if(!ROLE)gate();
   else{
-    const a=mk('a','','처음 화면');a.href=location.pathname;a.onclick=()=>ss('');document.querySelector('nav').append(a);
+    const a=mk('a','navutil homebtn');a.href=location.pathname;a.onclick=()=>ss('');
+    a.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>처음 화면';
+    document.querySelector('nav .utils').prepend(a);
     if(!student){const c=g('codebar');c.hidden=false;c.append(mk('b','','학생 입장 번호'),mk('span','code',ROOM),mk('span','','학생은 게임을 열고 이 번호를 넣어요. 이 화면은 닫지 마세요.'))}
   }
 }
