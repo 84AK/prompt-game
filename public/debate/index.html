@@ -41,8 +41,10 @@ h2{font:400 30px/1.3 var(--disp);margin:36px 0 10px}
 .sa{background:var(--a);color:var(--a-ink)}.sb{background:var(--b);color:var(--b-ink)}
 .mid{align-self:center;font:400 34px var(--disp);color:var(--sub)}
 ol.steps{list-style:none;margin:0;padding:0}
-ol.steps li{display:grid;grid-template-columns:5.5em 8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
-ol.steps b{font-weight:700}ol.steps .t{color:var(--go);font-weight:700;font-variant-numeric:tabular-nums}
+ol.steps{display:grid;gap:10px}
+ol.steps li{display:grid;grid-template-columns:130px 190px 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+ol.steps li>*{padding:12px 16px}
+ol.steps b{font-weight:700;background:var(--tint)}ol.steps .t{background:var(--go);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
 button{font:400 24px var(--disp);cursor:pointer;background:var(--go);color:#fff;border:0;border-radius:6px;padding:12px 26px;transition:transform .15s}
 button:hover{transform:translateY(-2px)}
 button.plain{background:none;color:var(--go);padding:4px 0;font-size:20px;text-decoration:underline;text-underline-offset:5px}
@@ -95,7 +97,7 @@ label{font-weight:600}
 @keyframes flash2{50%{filter:invert(1)}}
 #turn{margin-bottom:12px}
 #starters{list-style:none;padding:0;margin:14px 0}
-#starters li{font:600 clamp(22px,3vw,34px)/1.6 var(--body);border-bottom:2px solid var(--line);padding:8px 0;word-break:keep-all}
+#starters li{font:600 clamp(22px,3vw,34px)/1.6 var(--body);border:1.5px solid var(--line);border-radius:12px;background:var(--paper);margin:10px 0;padding:10px 18px;word-break:keep-all}
 #rescue{font:400 clamp(28px,4vw,44px)/1.4 var(--disp);color:var(--a);margin:0 0 6px;min-height:1.4em}
 button.on{outline:4px solid var(--ink)}
 .board{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
@@ -119,7 +121,8 @@ button.on{outline:4px solid var(--ink)}
 html:not(.student) .sonly,#script{display:none}
 .joined #live>:not(h1):not(#script){display:none}
 .joined #script{display:block}
-#script h2{margin:22px 0 4px}#script li{font-size:20px;line-height:1.7}
+#script .bx{display:grid;grid-template-columns:150px 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);margin:10px 0}
+#script .bx h2{margin:0;padding:14px 16px;background:var(--tint);font-size:24px}#script .bx ul{margin:0;padding:12px 16px 12px 36px}#script li{font-size:20px;line-height:1.7}
 #codebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--paper);border:3px solid var(--go);border-radius:8px;padding:8px 16px;margin-bottom:18px}
 #codebar .code{font-size:44px}
 #gate{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
@@ -133,7 +136,7 @@ html:not(.student) .sonly,#script{display:none}
 #stabs{gap:6px;flex-wrap:nowrap;border-bottom:4px solid var(--go);margin-bottom:18px}#stabs button{white-space:nowrap}@media (max-width:640px){#stabs button{flex:1;min-width:0;font-size:16px;padding:10px 2px}#stabs small{font-size:12px}}#stabs button{font-size:22px;padding:10px 18px;margin:0;border-radius:8px 8px 0 0;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-bottom:0}
 #stabs button.on{background:var(--go);color:var(--go-ink,#fff);border-color:var(--go)}#stabs small{display:block;font-size:14px;font-weight:700}
 .board .mine{grid-column:1/-1;margin:0;font-size:20px}
-@media (max-width:640px){.vs{grid-template-columns:1fr}.mid{justify-self:center}ol.steps li{grid-template-columns:4em 1fr}ol.steps li span:last-child{grid-column:1/-1}}
+@media (max-width:640px){.vs{grid-template-columns:1fr}.mid{justify-self:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #dwrap{max-width:min(100%,max(520px,calc((100vh - 270px) * 1.92)))}
 #room{display:block;width:100%;border-radius:10px;border:3px solid var(--line)}
@@ -160,7 +163,7 @@ html:not(.student) .sonly,#script{display:none}
 #scard b{font:400 3.6cqw var(--disp);background:#f2c14e;color:#2b2005;padding:.4cqw 2.4cqw;border-radius:.8cqw;animation:scup .5s .15s both}
 #scard strong{font:400 12cqw/1.15 var(--disp);animation:scbig .6s .35s cubic-bezier(.2,1.5,.4,1) both}
 #scard span{font-size:3.4cqw;padding:0 4cqw;animation:scup .5s .8s both}
-#scard ol{display:flex;gap:1.2cqw;list-style:none;margin:2cqw 0 0;padding:0}
+#scard ol{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqw;list-style:none;margin:2cqw 0 0;padding:0}
 #scard li{font-size:2.3cqw;padding:.5cqw 1.4cqw;border:.3cqw solid rgba(255,255,255,.45);border-radius:.8cqw;animation:scup .4s 1s both}
 #scard li.past{background:rgba(255,255,255,.22)}
 #scard li.now{background:#fff;color:#14261f;border-color:#fff;font-weight:700;animation:scup .4s 1s both,scpulse .7s 1.5s 2 alternate}
@@ -199,16 +202,22 @@ html:not(.student) .sonly,#script{display:none}
 .sh .blank{display:inline-block;min-width:16em;max-width:100%;border-bottom:2px solid #555}
 @media print{@page{margin:15mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!important}main{max-width:none;padding:0}.sh{border:0;padding:0}}
-.words{margin:0}.words div{display:flex;flex-wrap:wrap;gap:6px 24px;padding:18px 0;border-bottom:2px solid var(--line);word-break:keep-all}
-.words dt{flex:0 0 260px;font:400 30px/1.3 var(--disp)}.words dt span{display:block;margin-top:4px;font:700 18px/1.5 var(--body);color:var(--go)}
-.words dd{flex:1 1 320px;margin:0;font-size:19px;line-height:1.7}.words em{display:block;font-style:normal;color:var(--sub)}
+.words{margin:0;display:grid;gap:10px}.words div{display:grid;grid-template-columns:260px 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);word-break:keep-all}
+.words dt{padding:16px;background:var(--tint);font:400 30px/1.3 var(--disp)}.words dt span{display:block;margin-top:4px;font:700 18px/1.5 var(--body);color:var(--go)}
+.words dd{margin:0;padding:16px 18px;font-size:19px;line-height:1.7}.words em{display:block;font-style:normal;color:var(--sub)}
 .golink{font-weight:700;color:var(--go)}
 .rcard{border-radius:10px;padding:18px;text-align:center;background:var(--go);color:#fff;margin:12px 0}.rcard.them{background:var(--a);color:var(--a-ink)}
 .rwho{font:400 34px var(--disp)}.rask{font-size:24px;font-weight:700;margin:8px 0}.rclock{font:400 56px var(--disp);font-variant-numeric:tabular-nums}
 .ranswer{font-size:22px;font-weight:700;background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:12px 16px}
-#flow{margin:0 0 16px}#flow ol{padding-left:28px}#flow li{margin:6px 0;padding:6px 10px;border-radius:6px;animation:flowon .7s both}#flow li b{margin-right:10px}
+#flow{margin:0 0 16px}#flow ol{list-style:none;padding:0}#flow li{display:grid;grid-template-columns:160px 1fr;margin:8px 0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);animation:flowon .7s both}#flow li b{padding:9px 14px;background:var(--tint);color:var(--ink)}#flow li span{padding:9px 14px}
 @keyframes flowon{from{opacity:.25}60%{background:var(--b);color:var(--b-ink)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#flow li{animation:none}}
+ol.how{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0}
+ol.how li{display:grid;grid-template-columns:150px 1fr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);word-break:keep-all}
+ol.how b{padding:12px 16px;background:var(--tint)}ol.how span{padding:12px 16px}
+.tp{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}
+ol.steps,.words,#script,#flow,#starters,ol.how{--tint:color-mix(in srgb,var(--go) 14%,var(--paper))}
+@media (max-width:640px){ol.steps li,.words div,#script .bx,#flow li,ol.how li{grid-template-columns:1fr}ol.steps li>*{padding:9px 14px}}
 </style>
 </head>
 <body>
@@ -232,7 +241,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <dl class="words">
 <div><dt>토론<span>두 편이 생각을 주고받으며 겨루는 말하기</span></dt><dd>한 주제를 두고 두 편이 차례를 지켜 말해요. 싸움이 아니라 듣는 사람을 더 잘 설득하는 쪽이 이겨요.<em>예) 붕어빵은 팥이다 편과 슈크림이다 편이 번갈아 말해요.</em></dd></div>
 <div><dt>주제<span>무엇을 두고 겨룰지 정한 문장</span></dt><dd>토론 내내 이 문장에서 벗어나지 않아요. 어려운 말로 "논제"라고도 해요.<em>예) 붕어빵은 팥이다 vs 슈크림이다</em></dd></div>
-<div><dt>입론<span>우리 편 주장과 이유를 처음 말하기</span></dt><dd>첫 차례예요. "무엇이라고 생각하는지"(주장)와 "왜 그런지"(근거)를 함께 말해요. 뒤의 질문과 반박은 여기서 한 말을 두고 벌어져요.<em>예) 저는 붕어빵은 팥이라고 생각합니다. 덜 느끼하기 때문입니다.</em></dd></div>
+<div><dt>입론<span>우리 편 주장과 이유를 처음 말하기</span></dt><dd>첫 차례예요. "무엇이라고 생각하는지"(주장)와 "왜 그런지"(근거)를 함께 말해요. 뒤의 질문과 반박은 여기서 한 말을 두고 벌어져요.<em>예) 저희는 붕어빵은 팥이라고 생각합니다. 덜 느끼하기 때문입니다.</em></dd></div>
 <div><dt>주장<span>내가 맞다고 내세우는 생각</span></dt><dd>한 문장으로 또렷하게 말해요.<em>예) 붕어빵은 팥이다.</em></dd></div>
 <div><dt>근거<span>주장을 받쳐 주는 이유</span></dt><dd>"왜냐하면" 뒤에 오는 말이에요. 경험이나 사실이면 더 힘이 세요. 모르는 숫자는 지어내지 않아요.<em>예) 덜 느끼해서 여러 개 먹을 수 있다.</em></dd></div>
 <div><dt>질문<span>상대 말의 약한 곳 물어보기</span></dt><dd>상대가 놓친 상황을 짧게 하나만 물어요. 사람이 아니라 주장을 물어요.<em>예) 팥 알갱이를 싫어하는 친구에게는 뭘 권할 건가요?</em></dd></div>
@@ -261,15 +270,15 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 </section>
 
 <section id="steps" hidden>
-<h1>연습 순서 (16분)</h1>
+<h1>연습 순서 (24분)</h1>
 <ol class="steps">
-<li><span class="t">30초</span><b>설명</b><span>오늘 순서 보기</span></li>
-<li><span class="t">10분</span><b>AI 코치와 준비</b><span>코치에게 "시작" 입력 → 4단계 목록 만들기 → "내 준비표"를 "준비 노트"에 내 말로 적기</span></li>
-<li><span class="t">1분</span><b>입론</b><span>대표마다 30초</span></li>
-<li><span class="t">1분 30초</span><b>질문·답</b><span>대표마다 질문 1개</span></li>
-<li><span class="t">1분</span><b>반박</b><span>대표마다 30초</span></li>
+<li><span class="t">3분</span><b>설명·시범</b><span>오늘 순서를 보고, "진행 시범"을 한 번 봐요</span></li>
+<li><span class="t">12분</span><b>AI 코치와 준비</b><span>코치에게 "시작" 입력 → 4단계 목록 만들기 → "내 준비표"를 "준비 노트"에 내 말로 적기</span></li>
+<li><span class="t">1분 30초</span><b>입론</b><span>대표마다 30초 (자리에 나오는 시간 포함)</span></li>
+<li><span class="t">2분 30초</span><b>질문·답</b><span>대표마다 질문 1개</span></li>
+<li><span class="t">2분</span><b>반박</b><span>30초 생각한 뒤, 대표마다 30초</span></li>
 <li><span class="t">1분</span><b>투표</b><span>나머지 모두 손 들기</span></li>
-<li><span class="t">1분</span><b>정리</b><span>AI 답을 그대로 읽었는지, 내 말로 했는지 짚기</span></li>
+<li><span class="t">2분</span><b>정리</b><span>AI 답을 그대로 읽었는지, 내 말로 했는지 짚기</span></li>
 </ol>
 </section>
 
@@ -292,6 +301,13 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <textarea id="list" aria-label="주제 목록"></textarea>
 <p id="listmsg" class="note"></p>
 <button class="plain" id="resetlist">처음 목록으로 되돌리기</button>
+<h2>AI로 새 주제 뽑기</h2>
+<p class="note">① 학년과 수준을 고르고 ② 복사해서 AI에게 붙여 넣은 뒤 ③ 받은 목록을 위 "주제 목록" 칸에 붙여 넣어요. 새 주제만 쓰려면 칸을 비우고, 더하려면 맨 아래 줄에 붙여요.</p>
+<div class="tp"><label>학년 <select id="tgrade"><option>초등 고학년</option><option selected>중학생</option><option>고등학생</option><option>어른·교사</option></select></label>
+<label>수준 <select id="tlevel"><option value="easy">쉬움</option><option value="mid" selected>보통</option><option value="deep">깊게</option></select></label>
+<button class="plain" id="tcopy" type="button">프롬프트 복사</button></div>
+<p id="tcopymsg" class="note" role="status"></p>
+<pre id="tprompt"></pre>
 </details>
 </section>
 
@@ -344,7 +360,12 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 
 <section id="coach" hidden>
 <h1>AI 토론 코치 프롬프트</h1>
-<p class="note">① 주제와 우리 편을 고르고 ② 복사해서 AI에게 붙여 넣은 뒤 ③ "시작"이라고 써요. 코치가 주장·이유 → 내 질문 3개 → 상대 예상 질문 3개와 내 답 → 반박을 한 단계씩 도와주고 "내 준비표"를 만들어 줘요. 말하기 연습은 "연습해 보기" 탭에서 해요. 한 가지만 급하면 "입론", "질문", "답변: 받은 질문", "반박: 상대 말"을 바로 입력해요. 실전 작전 시간에는 "자유: 상대가 한 말"을 입력해요. 고른 말은 "준비 노트" 탭에 내 말로 적어요.</p>
+<ol class="how">
+<li><b>준비하기</b><span>① 주제와 우리 편을 고르고 ② 복사해서 AI에게 붙여 넣은 뒤 ③ "시작"이라고 써요. 코치가 주장·이유 → 내 질문 3개 → 상대 예상 질문 3개와 내 답 → 반박을 한 단계씩 도와주고 "내 준비표"를 만들어 줘요.</span></li>
+<li><b>급할 때</b><span>한 가지만 급하면 "입론", "질문", "답변: 받은 질문", "반박: 상대 말"을 바로 입력해요.</span></li>
+<li><b>실전 작전 시간</b><span>"자유: 상대가 한 말"을 입력해요.</span></li>
+</ol>
+<p class="note">말하기 연습은 "연습해 보기" 탭에서 해요. 고른 말은 "준비 노트" 탭에 내 말로 적어요.</p>
 <div class="row">
 <label for="ptopic">주제</label><select id="ptopic"></select>
 <label for="pside">우리 편</label><select id="pside"></select>
@@ -447,7 +468,8 @@ const DEFAULT=['산타는 있다 vs 산타는 없다',
 const $=id=>document.getElementById(id);
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const parse=t=>t.split('\n').map(s=>s.trim()).filter(s=>s.split(/\s+vs\s+/i).length===2);
+const clean=s=>s.replace(/\*\*/g,'').replace(/^\s*(?:\d+[.)]|[-*•])\s+/,'').replace(/\s+vs\.\s+/i,' vs ').trim();
+const parse=t=>t.split('\n').map(clean).filter(s=>s.split(/\s+vs\s+/i).length===2);
 const sides=t=>t.split(/\s+vs\s+/i);
 // 역할: teacher(방 만들기) / student(번호 입장) / practice(번호 없이 연습). 비어 있으면 첫 화면에서 고른다
 const Q=new URLSearchParams(location.search), LOCAL=location.protocol==='file:';
@@ -528,10 +550,10 @@ function fillPrompt(){
 5. 사람을 놀리는 말은 쓰지 말고 주장만 다뤄. 산타를 믿는 어린이의 마음도 존중해.
 6. 한 번에 한 단계만 해. 내가 답하기 전에는 다음 단계로 넘어가지 마. 되묻느라 같은 단계를 두 번 넘게 붙잡지 마.
 
-[준비 순서: 전체 10분]
+[준비 순서: 전체 12분]
 
 ■ 시작: 첫 대답은 아래를 그대로 보여 주고 기다려.
-"토론 준비는 10분! 우리는 「${mine}」 편이에요.
+"토론 준비는 12분! 우리는 「${mine}」 편이에요.
 ① 주장과 이유 ② 상대에게 할 질문 ③ 받을 질문에 답하기 ④ 반박하기
 그다음 → 내 준비표
 준비되면 '시작'이라고 써 주세요."
@@ -584,7 +606,7 @@ function fillPrompt(){
 나는 토론 낱말을 잘 몰라. 아래 뜻대로 쉽게 설명해 줘.
 - 토론: 두 편이 생각을 주고받으며 겨루는 말하기. 한 주제를 두고 두 편이 차례를 지켜 말해요. 싸움이 아니라 듣는 사람을 더 잘 설득하는 쪽이 이겨요. (예: 붕어빵은 팥이다 편과 슈크림이다 편이 번갈아 말해요.)
 - 주제: 무엇을 두고 겨룰지 정한 문장. 토론 내내 이 문장에서 벗어나지 않아요. 어려운 말로 "논제"라고도 해요. (예: 붕어빵은 팥이다 vs 슈크림이다)
-- 입론: 우리 편 주장과 이유를 처음 말하기. 첫 차례예요. "무엇이라고 생각하는지"(주장)와 "왜 그런지"(근거)를 함께 말해요. 뒤의 질문과 반박은 여기서 한 말을 두고 벌어져요. (예: 저는 붕어빵은 팥이라고 생각합니다. 덜 느끼하기 때문입니다.)
+- 입론: 우리 편 주장과 이유를 처음 말하기. 첫 차례예요. "무엇이라고 생각하는지"(주장)와 "왜 그런지"(근거)를 함께 말해요. 뒤의 질문과 반박은 여기서 한 말을 두고 벌어져요. (예: 저희는 붕어빵은 팥이라고 생각합니다. 덜 느끼하기 때문입니다.)
 - 주장: 내가 맞다고 내세우는 생각. 한 문장으로 또렷하게 말해요. (예: 붕어빵은 팥이다.)
 - 근거: 주장을 받쳐 주는 이유. "왜냐하면" 뒤에 오는 말이에요. 경험이나 사실이면 더 힘이 세요. 모르는 숫자는 지어내지 않아요. (예: 덜 느끼해서 여러 개 먹을 수 있다.)
 - 질문: 상대 말의 약한 곳 물어보기. 상대가 놓친 상황을 짧게 하나만 물어요. 사람이 아니라 주장을 물어요. (예: 팥 알갱이를 싫어하는 친구에게는 뭘 권할 건가요?)
@@ -598,6 +620,33 @@ function fillPrompt(){
 네가 답할 때 아래 뜻에 없는 어려운 말을 쓰면 괄호 안에 쉬운 말을 붙여.
 이해했으면 [시작]의 안내만 보여 줘.`;
 }
+const LEVEL={
+  easy:['쉬움','좋아하는 것 고르기처럼, 자료를 찾지 않아도 바로 말할 수 있는 주제'],
+  mid:['보통','겪은 일을 이유로 들 수 있고, 두 편의 장단점이 갈리는 주제'],
+  deep:['깊게','가치가 부딪혀 한 번 더 생각해야 하는 주제 (고등학생·어른은 학교생활, AI, 환경 같은 사회 문제도 좋아)']};
+const fillTopicPrompt=()=>{const g=$('tgrade').value,[name,desc]=LEVEL[$('tlevel').value];
+  $('tprompt').textContent=`너는 토론 수업 주제를 만드는 선생님 도우미야.
+${g} 참가자가 재미있고 흥미롭게 토론할 수 있는 주제 10개를 만들어 줘.
+
+[수준: ${name}]
+${desc}
+
+[조건]
+- 정답이 없고, 두 편 모두 할 말이 비슷하게 많아야 해.
+- ${g}이(가) 겪어 봤거나 궁금해할 소재로: 학교, 집, 친구, 음식, 취미, 게임, AI, 겨울 등. 소재가 겹치지 않게 골고루.
+- 사람을 놀리거나 편을 가르는 주제(종교, 정치, 외모, 성적, 가정 형편, 성별)는 빼 줘.
+- 한쪽 주장은 20자 안으로 짧고 또렷하게.
+
+[출력]
+설명, 번호, 따옴표 없이 한 줄에 하나씩 "편1 vs 편2" 모양으로만 써서, 코드 상자 하나에 담아 줘.
+예) 붕어빵은 팥이다 vs 붕어빵은 슈크림이다`;
+  $('tcopymsg').textContent='';
+};
+$('tgrade').onchange=$('tlevel').onchange=fillTopicPrompt;fillTopicPrompt();
+$('tcopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('tprompt').textContent);$('tcopymsg').textContent='복사했어요. AI 채팅창에 붙여 넣으세요.'}
+  catch(e){getSelection().selectAllChildren($('tprompt'));$('tcopymsg').textContent='자동 복사가 안 돼요. 선택된 글을 직접 복사하세요.'}
+};
 $('ptopic').onchange=fillSides;$('pside').onchange=fillPrompt;
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('prompt').textContent);$('copymsg').textContent='복사했어요. AI 채팅창에 붙여 넣으세요.'}
@@ -656,24 +705,30 @@ fillTopics();route();
 </script>
 <script>
 (()=>{
-const S=['설명','AI 준비','입론','질문·답','반박','투표'];
+const S=['설명','AI 준비','입론','질문·답','작전 시간','자유 토론','반박','투표'];
 const D=[
 [0,'h','붕어빵 토론을 시작합니다. 팥 대표, 슈크림 대표 앞으로 나와 주세요. 박수!','대표가 나오면 모두 박수를 쳐요.'],
 [1,'h','실전에서는 먼저 주제를 뽑아요. 팀마다 나가는 경기와 편을 확인한 다음, 코치와 준비해서 노트에 적어요. 오늘 시범은 붕어빵으로 볼게요.','순서: 주제 뽑기 → 코치에게 묻기 → 내 말로 적기 → 저장·인쇄'],
-[1,'a','(AI 코치에게) "입론"이라고 입력해 볼게요. 음… 이 중에서 팥은 덜 느끼하다는 말이 좋겠다!','AI 답에서 마음에 드는 것 하나만 골라요.','1'],
-[1,'b','(AI 코치에게) "질문"! 상대가 대답하기 곤란한 걸 찾아야지.','AI 말을 그대로 읽지 않고 내 말로 바꿔요.','2'],
+[1,'a','(AI 코치에게) "시작"! 첫 단계는 주장과 이유네. 음… 팥은 덜 느끼하다는 말이 좋겠다!','"시작"이라고 쓰면 코치가 한 단계씩 물어봐요.','1'],
+[1,'b','(AI 코치에게) 1번! 다음은 내가 할 질문이네. 상대가 대답하기 곤란한 걸 골라야지.','AI 말을 그대로 읽지 않고 내 말로 바꿔요.','2'],
 [1,'h','코치와 고른 말을 준비 노트에 내 말로 적어요. 상대가 할 질문과 반박도 미리 예상해 둘게요.','"준비 노트" 탭에서 경기와 우리 편을 고르고 적어요.','note'],
 [1,'h','다 적었으면 저장하거나 인쇄해요. 경기 때는 이 종이를 들고 나가요!','AI 대화창은 닫고, 내가 적은 노트만 보고 말해요. 반박은 상대 말을 듣고 고쳐요.','done'],
-[2,'a','저는 붕어빵은 팥이라고 생각합니다. 팥은 달지만 덜 느끼해서 여러 개 먹을 수 있기 때문입니다.','입론: "저는 ~라고 생각합니다. 왜냐하면 ~"'],
-[2,'b','저는 붕어빵은 슈크림이라고 생각합니다. 부드러워서 팥을 싫어하는 사람도 잘 먹기 때문입니다.','상대가 말할 때는 끝까지 듣고 적어요.'],
+[2,'a','저희는 붕어빵은 팥이라고 생각합니다. 팥은 달지만 덜 느끼해서 여러 개 먹을 수 있기 때문입니다.','입론: "저희는 ~라고 생각합니다. 왜냐하면 ~"'],
+[2,'b','저희는 붕어빵은 슈크림이라고 생각합니다. 부드러워서 팥을 싫어하는 사람도 잘 먹기 때문입니다.','상대가 말할 때는 끝까지 듣고 적어요.'],
 [3,'a','슈크림에게 질문하겠습니다. 식은 뒤에도 슈크림이 맛있나요?','질문은 짧게 하나만!'],
 [3,'b','좋은 질문입니다. 식으면 덜 따뜻하지만, 차가운 크림도 디저트처럼 맛있습니다.','대답: "좋은 질문입니다." 하고 시작하면 생각할 시간이 생겨요.'],
-[3,'b','저도 질문하겠습니다. 팥 알갱이를 싫어하는 친구에게는 뭘 권하실 건가요?','상대의 약한 곳을 물어봐요. 사람을 놀리지는 않아요.'],
+[3,'b','저희도 질문하겠습니다. 팥 알갱이를 싫어하는 친구에게는 뭘 권하실 건가요?','상대의 약한 곳을 물어봐요. 사람을 놀리지는 않아요.'],
 [3,'a','음… 잠시만요. 알갱이 없는 고운 팥을 권하겠습니다!','막히면 "잠시만요" 하고 생각해도 괜찮아요.'],
-[4,'b','팥 대표는 고운 팥을 권한다고 하셨습니다. 하지만 그런 붕어빵은 파는 곳이 적을 수 있습니다.','반박: "~라고 하셨습니다. 하지만 ~"'],
-[4,'a','슈크림 대표는 차가워도 맛있다고 하셨습니다. 하지만 붕어빵은 따뜻할 때 먹으려고 사는 간식입니다.','상대의 말을 먼저 되풀이하면 반박이 또렷해져요.'],
-[5,'h','이제 투표합니다. 더 설득된 쪽에 손을 들어 주세요. 팥! … 슈크림!','좋아하는 맛이 아니라 더 설득한 사람에게!'],
-[5,'h','두 대표 모두 잘했습니다. 실전에서는 팀이 함께 하고, 작전 시간 2분과 자유 토론 3분이 더 있어요. 큰 박수!','']
+[4,'h','다음 두 장면은 실전 경기에만 있어요. 2분 작전 시간! 상대 말을 코치에게 넣고, 더 물어볼 것을 골라 적어요.','연습 경기는 건너뛰어요. 실전은 팀이 함께 해요.'],
+[4,'a','상대가 차가워도 맛있다고 했지? 식은 붕어빵도 맛있냐고 다시 물어보자.','짧게 하나만 정해 메모해요.'],
+[5,'h','3분 자유 토론! 화면은 덮고 메모만 보고, 팥부터 번갈아 하나씩 묻고 답해요.','메모만 봐요. 같은 사람이 연달아 말하지 않아요.'],
+[5,'a','슈크림은 얼마나 식어도 맛있다고 할 수 있나요?','하나씩 묻고 답해요.'],
+[5,'b','냉장고에 넣었다 꺼내도 괜찮습니다. 팥은 식으면 딱딱해지지 않나요?','대답하고 바로 되물을 수 있어요.'],
+[5,'a','식은 팥 붕어빵도 데워 먹으면 금방 부드러워집니다.','모르면 "패스"는 팀당 한 번.'],
+[6,'b','팥 대표는 고운 팥을 권한다고 하셨습니다. 하지만 그런 붕어빵은 파는 곳이 적을 수 있습니다.','30초 생각하고 말해요. 반박: "~라고 하셨습니다. 하지만 ~"'],
+[6,'a','슈크림 대표는 차가워도 맛있다고 하셨습니다. 하지만 붕어빵은 따뜻할 때 먹으려고 사는 간식입니다.','상대의 말을 먼저 되풀이하면 반박이 또렷해져요.'],
+[7,'h','이제 투표합니다. 더 설득된 쪽에 손을 들어 주세요. 팥! … 슈크림!','좋아하는 맛이 아니라 더 설득한 사람에게!'],
+[7,'h','두 대표 모두 잘했습니다. 실전은 대표가 아니라 팀이 함께 해요. 큰 박수!','']
 ];
 const g=id=>document.getElementById(id);
 const SKIN='#f1c7a3';
@@ -715,10 +770,10 @@ ${podium(180,'#8e2f2a','#fff','팥 대표')}${podium(820,'#f2c14e','#2b2005','�
 <g id="votes" class="dh" font-size="60" text-anchor="middle"><text x="300" y="200" fill="#8e2f2a">3표</text><text x="700" y="200" fill="#8a5a00">2표</text></g>`;
 // AI 준비 장면: 실제로 치는 것처럼 한 글자씩 입력하고 답이 올라온다
 const CHAT={
-1:{who:'팥 대표의 컴퓨터 · AI 토론 코치',first:true,cmd:'입론',pick:4,reply:['입론 = 우리 편 주장과 이유를 처음 말하기','"저희는 붕어빵은 팥이라고 생각합니다."','"왜냐하면 ___ 때문입니다."','후보: ① 팥 향이 진하고 고소하기','② 덜 느끼해서 여러 개 먹기 좋기','③ 든든해서 배가 부르기','네 말로 바꾸면 어떻게 돼?']},
+1:{who:'팥 대표의 컴퓨터 · AI 토론 코치',first:true,cmd:'시작',pick:4,reply:['[1/4 주장과 이유] 우리 편 생각과 까닭 말하기','"저희는 붕어빵은 팥이라고 생각합니다."','"왜냐하면 ___ 때문입니다."','후보: ① 팥 향이 진하고 고소하기','② 덜 느끼해서 여러 개 먹기 좋기','③ 든든해서 배가 부르기','번호를 고르거나 네 말로 써 줘.']},
 note:{who:'팥 대표의 준비 노트',note:[['입론 이유','덜 느끼해서 여러 개 먹을 수 있기'],['상대에게 할 질문','식은 뒤에도 슈크림이 맛있나요?'],['받을 것 같은 질문','팥 알갱이를 싫어하는 친구에게는?'],['내 답','알갱이 없는 고운 팥을 권하겠습니다'],['예상 반박','따뜻할 때 먹으려고 사는 간식입니다']]},
 done:{who:'팥 대표의 준비 노트',done:true,note:[['입론','저희는 "붕어빵은 팥이다"라고 생각합니다'],['왜냐하면','덜 느끼해서 여러 개 먹을 수 있기 때문입니다'],['질문','식은 뒤에도 슈크림이 맛있나요?']]},
-2:{who:'슈크림 대표의 컴퓨터 · AI 토론 코치',first:false,cmd:'질문',pick:3,reply:['질문 = 상대 말의 약한 곳 물어보기','"상대편에게 질문하겠습니다."','"만약 ___라면 어떻게 하실 건가요?"','후보: ① 팥 알갱이를 싫어하는 친구가 있다','② 단 것을 잘 못 먹는 친구가 있다','③ 매일 똑같은 맛이라 질린다','네 말로 바꾸면 어떻게 돼?']}};
+2:{who:'슈크림 대표의 컴퓨터 · AI 토론 코치',first:false,cmd:'1',pick:3,reply:['좋아요. [2/4 내가 할 질문] 상대에게 물어볼 것','"상대편에게 질문하겠습니다."','"만약 ___라면 어떻게 하실 건가요?"','후보: ① 팥 알갱이를 싫어하는 친구가 있다','② 단 것을 잘 못 먹는 친구가 있다','③ 매일 똑같은 맛이라 질린다','④, ⑤ … 이 중에서 3개를 골라 줘.']}};
 // 화면과 대사를 한 토막씩 짝지어, 둘 다 끝나야 다음 토막으로 넘어간다
 let pct=[],gen=0;
 function chatStop(){gen++;pct.forEach(clearTimeout);pct=[];clearInterval(typing);typing=0}
@@ -735,19 +790,19 @@ function beats(c){
     return c.note.map((row,n)=>[say[n],at=>rows(at,[row],0)]);
   }
   const prompt='너는 중학생의 토론 준비를 돕는 "토론 코치"야.\n토론 주제: 붕어빵은 팥 vs 슈크림 · 우리 편: 팥 …';
-  const ready='토론 준비는 10분! 준비되면 \'시작\'이라고 써 주세요. 한 가지만 급하면 \'입론\'처럼 바로 써도 돼요.';
-  if(!c.first){add('me','(코치 프롬프트 붙여 넣음)');add('ai',ready)}
+  const ready='토론 준비는 12분! 우리는 「붕어빵은 팥」 편이에요. 준비되면 \'시작\'이라고 써 주세요.';
+  if(!c.first){add('me','(코치 프롬프트 붙여 넣고 "시작")');add('ai','[1/4 주장과 이유]까지 골랐어요.')}
   let box,rows=[];
   const type=at=>{[...c.cmd].forEach((_,n)=>at(n?450:600,()=>inp.textContent=c.cmd.slice(0,n+1)));at(700,()=>send(c.cmd))};
   const reply=at=>{at(200,()=>box=add('ai','…'));c.reply.forEach((line,n)=>at(n?450:700,()=>{if(!n)box.textContent='';const r=document.createElement('p');r.textContent=line;box.append(r);rows[n]=r;log.scrollTop=log.scrollHeight}))};
   const pick=at=>at(200,()=>{const r=rows[c.pick];if(r){r.className='pick';r.textContent+='  ← 이걸로!'}});
   if(c.first)return[
     ['먼저 AI에게 코치 프롬프트를 붙여 넣어요.',at=>{at(400,()=>inp.textContent='(복사한 코치 프롬프트 붙여 넣기)');at(1200,()=>send(prompt));at(900,()=>add('ai',ready))}],
-    ['이제 "입론"이라고 입력해 볼게요.',type],
-    ['코치가 입론 뜻과 말할 틀, 이유 후보 세 개를 알려 줘요.',reply],
+    ['이제 "시작"이라고 입력해 볼게요.',type],
+    ['코치가 첫 단계의 말할 틀과 이유 후보 세 개를 알려 줘요.',reply],
     ['음… 이 중에서는 덜 느끼하다는 말이 좋겠다!',pick]];
   return[
-    ['이번에는 "질문"이라고 입력해요.',type],
+    ['번호 "1"을 골라 다음 단계로 가요.',type],
     ['코치가 질문 틀과 후보를 보여 줘요.',reply],
     ['팥 알갱이를 싫어하는 친구 이야기! 상대가 대답하기 곤란하겠는걸.',pick]];
 }
@@ -777,13 +832,13 @@ function chat(k,voice,onEnd){
   };
   run(0);
 }
-const SEC=[0,120,30,45,30,0], NAME={a:'팥 대표',h:'선생님',b:'슈크림 대표'}, PITCH={a:.85,h:1,b:1.35};
+const SEC=[0,720,30,45,120,180,30,0], NAME={a:'팥 대표',h:'선생님',b:'슈크림 대표'}, PITCH={a:.85,h:1,b:1.35};
 let i=0,timer=0,typing=0,clock=0,spoken=0;
 const synth=window.speechSynthesis;
 const koVoice=()=>synth?synth.getVoices().filter(v=>v.lang.startsWith('ko')).sort((x,y)=>y.localService-x.localService)[0]:null;
 S.forEach(x=>{const li=document.createElement('li');li.textContent=x;g('dstages').append(li)});
 // 단계가 바뀔 때 화면 가득 제목을 먼저 보여 준다
-const CARD=['대표가 나와 인사해요','AI 코치에게 묻고, 내 말로 노트에 적어요','우리 생각과 이유를 말해요 · 30초','짧게 묻고, 답해요 · 45초','상대 말을 되풀이하고 "하지만"으로 답해요 · 30초','더 설득한 쪽에 손을 들어요'];
+const CARD=['대표가 나와 인사해요','AI 코치에게 묻고, 내 말로 노트에 적어요','우리 생각과 이유를 말해요 · 30초','짧게 묻고, 답해요 · 45초','팀끼리 다음 말을 정해요 · 2분 (실전만)','번갈아 하나씩 묻고 답해요 · 3분 (실전만)','30초 생각하고, 상대 말을 되풀이한 뒤 "하지만"으로 답해요 · 30초','더 설득한 쪽에 손을 들어요'];
 let shownStage=-1,cardEnd=0,cardTimer=0,waitTimer=0;
 function cardOff(){clearTimeout(cardTimer);cardEnd=0;g('scard').hidden=true}
 function cardOn(st){
@@ -806,7 +861,7 @@ function draw(){
   if(st!==shownStage){shownStage=st;if(!g('demo').hidden)cardOn(st);else shownStage=-1}
   const wait=cardEnd-Date.now();
   if(wait>0){g('pc').hidden=true;waitTimer=setTimeout(()=>chat(D[i][4]),wait)}else chat(D[i][4]);
-  g('judges').classList.toggle('vote',st===5&&i===D.length-2);g('votes').classList.toggle('show',st===5);
+  g('judges').classList.toggle('vote',st===7&&i===D.length-2);g('votes').classList.toggle('show',st===7);
   g('judges').classList.toggle('clap',i===0||i===D.length-1);
   g('dsec').textContent=SEC[st]?(SEC[st]>=60?SEC[st]/60+'분':SEC[st]):'—';g('ring').style.strokeDashoffset=0;
 }
@@ -859,12 +914,12 @@ ask:['"상대편에게 질문하겠습니다."','"만약 ___라면 어떻게 하
 plan:['"상대편 말 중에 제일 약한 건 ___였어."','AI 코치에게: "자유: 상대가 한 말"','"이 질문은 누가 할래?"'],
 free:['"방금 ___라고 하셨는데, 그럼 ___는 어떻게 되나요?"','답할 때(30초 안): "그 점은 ___입니다."','같은 사람이 연달아 말하지 않기 · "패스"는 팀당 한 번'],
 back:['"상대편은 ___라고 하셨습니다."','"하지만 ___입니다."','"그래서 저희 편이 더 설득력 있습니다!"'],
-vote:['판정팀: "저는 ___ 편을 골랐습니다."','"왜냐하면 ___라는 말이 설득됐기 때문입니다."','좋아하는 편 말고, 더 설득한 편에!']};
+vote:['판정팀: "저희 팀은 ___ 편을 골랐습니다."','"왜냐하면 ___라는 말이 설득됐기 때문입니다."','좋아하는 편 말고, 더 설득한 편에!']};
 const HELP=['"잠시만요, 10초만 생각하겠습니다."','"우리 팀 친구가 도와줘도 될까요?"','"다시 한 번 말씀해 주시겠어요?"','"그 점은 인정합니다. 하지만 ___"','"제 생각을 한 문장으로 말하면 ___입니다."'];
 let match=0,i=0,left=0,tick=0,help=0,flowKey='';
 g('script').append(mk('p','','지금 누구 차례인지는 선생님 화면을 보세요. 내 차례에는 아래 문장의 빈칸(___)만 채워 말해요.'));
 [['입론','in'],['질문과 답','ask'],['작전 시간','plan'],['자유 토론','free'],['반박','back'],['판정','vote']].forEach(([h,k])=>{
-  const ul=mk('ul');SAY[k].forEach(x=>ul.append(mk('li','',x)));g('script').append(mk('h2','',h),ul)});
+  const ul=mk('ul');SAY[k].forEach(x=>ul.append(mk('li','',x)));const bx=mk('div','bx');bx.append(mk('h2','',h),ul);g('script').append(bx)});
 const list=()=>[PRACTICE,...(ready()?drawn:[])];
 const ig=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가'); // 받침 있으면 '이'
 function steps(){
@@ -875,6 +930,7 @@ function steps(){
   const out=[S('입론',L,60*n,'in','"'+p+' 입론입니다. 큰 박수로 시작해 주세요!"'),S('입론',R,60*n,'in','"이번에는 '+q+' 입론입니다."')];
   for(let k=1;k<=(match?2:1);k++)out.push(S('질문·답 '+k,L,45,'ask','"'+ig(p)+' 묻고 '+ig(q)+' 답합니다."'),S('질문·답 '+k,R,45,'ask','"'+ig(q)+' 묻고 '+ig(p)+' 답합니다."'));
   if(match)out.push(S('작전 시간',['','두 팀 함께'],120,'plan','"2분 작전 시간입니다. 상대가 한 말을 AI 코치에게 넣고 추가 질문을 골라 적으세요."'),S('자유 토론',['',p+' ↔ '+q],180,'free','"이제 화면은 덮고 메모만 봅니다. '+p+'부터 번갈아 하나씩 묻고 답하세요."'));
+  if(!match)out.push(S('반박 생각',['','두 대표'],30,'back','"30초 동안 상대가 한 말을 떠올려 보세요."'));
   out.push(S('반박',R,match?45:30,'back','"'+q+'부터 반박합니다."'),S('반박',L,match?45:30,'back','"'+p+' 마지막 반박입니다."'),S('판정',['','판정: '+j],match?120:60,'vote','"이제 손을 들어 투표해 주세요."'));
   return out;
 }
@@ -885,7 +941,7 @@ function flow(force){
   if(!force&&k===flowKey)return;flowKey=k;
   const rows=[['입론',p+' 먼저 → '+q],['질문과 답','서로 '+(match?'2번씩':'1번씩')+' 묻고 답해요 ('+p+' 먼저)'],
     ...(match?[['작전 시간','2분, 팀끼리 다음 말 정하기'],['자유 토론','3분, '+p+'부터 번갈아']]:[]),
-    ['반박','1번씩. 순서가 거꾸로! '+q+' 먼저 → '+ig(p)+' 마지막'],['판정','더 설득한 편에 손!']];
+    ['반박',(match?'':'30초 생각하고 ')+'1번씩. 순서가 거꾸로! '+q+' 먼저 → '+ig(p)+' 마지막'],['판정','더 설득한 편에 손!']];
   const ol=g('flow').querySelector('ol');ol.textContent='';
   rows.forEach(([h,d],n)=>{const li=mk('li');li.style.animationDelay=n*.7+'s';li.append(mk('b','',h),mk('span','',d));ol.append(li)});
   g('flow').querySelector('p').textContent=p+' = '+x+' (먼저) · '+q+' = '+y+' (나중). 팀마다 "우리는 먼저!" "우리는 나중!"을 외치고 시작해요.';
