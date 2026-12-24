@@ -218,6 +218,22 @@ ol.how b{padding:12px 16px;background:var(--tint)}ol.how span{padding:12px 16px}
 .tp{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}
 ol.steps,.words,#script,#flow,#starters,ol.how{--tint:color-mix(in srgb,var(--go) 14%,var(--paper))}
 @media (max-width:640px){ol.steps li,.words div,#script .bx,#flow li,ol.how li{grid-template-columns:1fr}ol.steps li>*{padding:9px 14px}}
+/* 경기 흐름 상자 · 전체화면 · 10초 경고 · 연습 고치기 */
+#flow{border:2px solid var(--go);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--go) 8%,var(--paper));margin:20px 0 28px;padding:0 16px 8px}
+#flow h2{margin:0 -16px 12px;padding:12px 16px;background:var(--go);color:#fff;font-size:24px}
+#lwarn{font:400 clamp(24px,4vw,44px)/1.3 var(--disp)}
+#turn.warn{animation:warnbg 1s infinite}#turn.warn #lclock{animation:warnsize 1s infinite}
+@keyframes warnbg{0%,100%{box-shadow:inset 0 0 0 8px #e53935}50%{background:#c62828;color:#fff;box-shadow:inset 0 0 0 8px #ffd54a}}
+@keyframes warnsize{50%{transform:scale(1.14)}}
+#stage.full{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);padding:16px clamp(16px,5vw,80px)}
+#stage.full #lstage{font-size:clamp(28px,5vh,52px)}#stage.full #lwho{font-size:clamp(34px,8vh,84px)}
+#stage.full #lclock{font-size:clamp(90px,26vh,260px)}#stage.full .row{justify-content:center}#stage.full #host{text-align:center}
+@media (prefers-reduced-motion:reduce){#turn.warn{animation:none;background:#c62828;color:#fff}#turn.warn #lclock{animation:none}}
+#rbox .f{margin:14px 0}#rbox .f label{display:block;font-size:21px;font-weight:700;margin-bottom:6px}
+#rbox textarea{box-sizing:border-box;width:100%;min-height:110px;font-size:22px;line-height:1.5}
+.rcard button{background:#fff;color:#12261d;font-size:17px;padding:6px 14px;margin-top:6px}
+.rcard.peek{position:sticky;top:0;z-index:5;padding:8px 14px}.rcard.peek .rwho,.rcard.peek .rask{font-size:20px;margin:2px 0}.rcard.peek .rclock{font-size:36px}
+
 </style>
 </head>
 <body>
@@ -339,11 +355,13 @@ ol.steps,.words,#script,#flow,#starters,ol.how{--tint:color-mix(in srgb,var(--go
 <div class="row" id="pickm"></div>
 <p id="ltopic" class="note"></p>
 <div id="flow"><h2>경기 흐름 30초</h2><ol></ol><p></p><button class="plain" id="lflow" type="button">흐름 다시 보기</button></div>
-<div id="turn"><div id="lstage"></div><div id="lwho"></div><div id="lclock">0:00</div></div>
-<div class="row"><button id="lstart">시간 시작</button><button id="lstuck">막혔어요!</button><button class="plain" id="lprev">이전 차례</button><button class="plain" id="lnext">다음 차례</button><span id="lcount" class="note"></span></div>
+<div id="stage">
+<div id="turn"><div id="lstage"></div><div id="lwho"></div><div id="lclock">0:00</div><div id="lwarn" role="alert" hidden></div></div>
+<div class="row"><button id="lstart">시간 시작</button><button id="lstuck">막혔어요!</button><button class="plain" id="lprev">이전 차례</button><button class="plain" id="lnext">다음 차례</button><button class="plain" id="lfull" type="button">전체화면</button><span id="lcount" class="note"></span></div>
 <ul id="starters"></ul>
 <p id="rescue" aria-live="polite"></p>
 <p id="host" class="note"></p>
+</div>
 </section>
 
 <section id="score" hidden>
@@ -562,7 +580,10 @@ function fillPrompt(){
 - 첫 줄에 지금 위치를 "[1/4 주장과 이유]"처럼 써.
 - 그 낱말 뜻을 한 줄로 알려 주고, 말문 문장은 바꾸지 말고 그대로 보여 줘.
 - ___에 넣을 후보를 서로 다른 생각으로 3개, 번호를 붙여 짧게 보여 줘. 완성한 문장은 만들지 마.
-- 끝에는 "번호를 고르거나 네 말로 써 줘."라고만 해.
+- 끝에는 아래 두 줄만 써.
+  "번호를 고르거나 네 말로 써 줘."
+  "마음에 드는 선택지가 없다면 '다른 선택지 보여 줘'라고 해 봐."
+- 내가 다른 선택지를 달라고 하면 같은 단계에서 겹치지 않는 후보를 새로 보여 주고 같은 두 줄을 다시 써. 이건 되묻기 횟수에 넣지 마.
 - 내가 답하면 "좋아요" 한 줄 뒤에 바로 다음 단계를 보여 줘. 번호만 써도 넘어가. 내 말로 썼으면 그 말을 기억해.
 
 1단계 주장과 이유
@@ -770,10 +791,10 @@ ${podium(180,'#8e2f2a','#fff','팥 대표')}${podium(820,'#f2c14e','#2b2005','�
 <g id="votes" class="dh" font-size="60" text-anchor="middle"><text x="300" y="200" fill="#8e2f2a">3표</text><text x="700" y="200" fill="#8a5a00">2표</text></g>`;
 // AI 준비 장면: 실제로 치는 것처럼 한 글자씩 입력하고 답이 올라온다
 const CHAT={
-1:{who:'팥 대표의 컴퓨터 · AI 토론 코치',first:true,cmd:'시작',pick:4,reply:['[1/4 주장과 이유] 우리 편 생각과 까닭 말하기','"저희는 붕어빵은 팥이라고 생각합니다."','"왜냐하면 ___ 때문입니다."','후보: ① 팥 향이 진하고 고소하기','② 덜 느끼해서 여러 개 먹기 좋기','③ 든든해서 배가 부르기','번호를 고르거나 네 말로 써 줘.']},
+1:{who:'팥 대표의 컴퓨터 · AI 토론 코치',first:true,cmd:'시작',pick:4,reply:['[1/4 주장과 이유] 우리 편 생각과 까닭 말하기','"저희는 붕어빵은 팥이라고 생각합니다."','"왜냐하면 ___ 때문입니다."','후보: ① 팥 향이 진하고 고소하기','② 덜 느끼해서 여러 개 먹기 좋기','③ 든든해서 배가 부르기','번호를 고르거나 네 말로 써 줘.','마음에 드는 선택지가 없다면 "다른 선택지 보여 줘"라고 해 봐.']},
 note:{who:'팥 대표의 준비 노트',note:[['입론 이유','덜 느끼해서 여러 개 먹을 수 있기'],['상대에게 할 질문','식은 뒤에도 슈크림이 맛있나요?'],['받을 것 같은 질문','팥 알갱이를 싫어하는 친구에게는?'],['내 답','알갱이 없는 고운 팥을 권하겠습니다'],['예상 반박','따뜻할 때 먹으려고 사는 간식입니다']]},
 done:{who:'팥 대표의 준비 노트',done:true,note:[['입론','저희는 "붕어빵은 팥이다"라고 생각합니다'],['왜냐하면','덜 느끼해서 여러 개 먹을 수 있기 때문입니다'],['질문','식은 뒤에도 슈크림이 맛있나요?']]},
-2:{who:'슈크림 대표의 컴퓨터 · AI 토론 코치',first:false,cmd:'1',pick:3,reply:['좋아요. [2/4 내가 할 질문] 상대에게 물어볼 것','"상대편에게 질문하겠습니다."','"만약 ___라면 어떻게 하실 건가요?"','후보: ① 팥 알갱이를 싫어하는 친구가 있다','② 단 것을 잘 못 먹는 친구가 있다','③ 매일 똑같은 맛이라 질린다','④, ⑤ … 이 중에서 3개를 골라 줘.']}};
+2:{who:'슈크림 대표의 컴퓨터 · AI 토론 코치',first:false,cmd:'1',pick:3,reply:['좋아요. [2/4 내가 할 질문] 상대에게 물어볼 것','"상대편에게 질문하겠습니다."','"만약 ___라면 어떻게 하실 건가요?"','후보: ① 팥 알갱이를 싫어하는 친구가 있다','② 단 것을 잘 못 먹는 친구가 있다','③ 매일 똑같은 맛이라 질린다','④, ⑤ … 이 중에서 3개를 골라 줘.','마음에 드는 선택지가 없다면 "다른 선택지 보여 줘"라고 해 봐.']}};
 // 화면과 대사를 한 토막씩 짝지어, 둘 다 끝나야 다음 토막으로 넘어간다
 let pct=[],gen=0;
 function chatStop(){gen++;pct.forEach(clearTimeout);pct=[];clearInterval(typing);typing=0}
@@ -935,7 +956,19 @@ function steps(){
   return out;
 }
 const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-function stop(){clearInterval(tick);tick=0;g('lstart').textContent='시간 시작'}
+function stop(){clearInterval(tick);tick=0;g('lstart').textContent='시간 시작';warn(0)}
+function warn(n){const on=n>0&&n<=10;g('turn').classList.toggle('warn',on);g('lwarn').hidden=!on;g('lwarn').textContent=on?'곧 끝나요! '+n+'초':''}
+let noFull=false;
+function full(on){
+  g('stage').classList.toggle('full',on);g('lfull').textContent=on?'전체화면 끝내기':'전체화면';
+  const d=document;
+  if(on&&!d.fullscreenElement&&d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});
+  if(!on&&d.fullscreenElement===d.documentElement)d.exitFullscreen().catch(()=>{});
+}
+g('lfull').onclick=()=>{const on=!g('stage').classList.contains('full');noFull=!on;full(on)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&g('stage').classList.contains('full')){noFull=true;full(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g('stage').classList.contains('full')){noFull=true;full(false)}});
+addEventListener('hashchange',()=>{if(g('stage').classList.contains('full'))full(false)});
 function flow(force){
   const t=list()[match],[x,y]=sides(t),[p,q]=match?PLAN[match-1]:['팥 대표','슈크림 대표'],k=match+t+p+q;
   if(!force&&k===flowKey)return;flowKey=k;
@@ -967,10 +1000,11 @@ g('lstart').onclick=()=>{
   audio();
   if(tick){stop();g('lstart').textContent='이어서 시작';return}
   if(!left)draw();
-  const end=Date.now()+left*1000;g('lstart').textContent='잠깐 멈춤';tone(880,.2,'triangle',.25);
+  if(!noFull&&!g('stage').classList.contains('full'))full(true);
+  const end=Date.now()+left*1000;g('lstart').textContent='잠깐 멈춤';tone(880,.2,'triangle',.25);warn(left);
   tick=setInterval(()=>{
     const n=Math.max(0,Math.ceil((end-Date.now())/1000));
-    if(n!==left){left=n;g('lclock').textContent=fmt(n);if(n<=5&&n)tone(660,.1,'square',.15)}
+    if(n!==left){left=n;g('lclock').textContent=fmt(n);warn(n);if(n<=10&&n){tone(n>5?660:880,.1,'square',.15);if(n<=5)tone(880,.08,'square',.12,.18)}}
     if(!n){stop();g('turn').classList.add('over');[0,.25,.5].forEach(w=>tone(990,.2,'triangle',.3,w))}
   },200);
 };
@@ -1301,18 +1335,22 @@ function rshow(){
   card.append(mk('div','',(ri+1)+' / '+rq.length+' · '+c.stage),mk('div','rwho',c.me?'내 차례':'상대가 물어요'));
   if(c.them)card.append(mk('div','rask','“'+c.them+'”'));
   const clock=mk('div','rclock');card.append(clock);box.append(card);
-  const end=Date.now()+c.sec*1000,tickf=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=n?n+'초':'시간 끝!';if(!n)rstop()};
-  tickf();rt=setInterval(tickf,200);
+  let end=Date.now()+c.sec*1000,n=c.sec;
+  const tickf=()=>{n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=n?n+'초':'시간 끝!';if(!n){rstop();hold.hidden=true}};
+  const hold=btn('시간 멈춤',()=>{
+    if(rt){rstop();hold.textContent='시간 이어서'}
+    else{end=Date.now()+n*1000;rt=setInterval(tickf,200);hold.textContent='시간 멈춤'}});
+  card.append(hold);tickf();rt=setInterval(tickf,200);
   if(c.head)box.append(mk('p','',c.head));
   box.append(mk('p','note','먼저 화면을 보지 말고 소리 내어 말해 보세요.'));
   const ans=mk('div');box.append(ans);
   const next=()=>{ri++;rshow()};
   ans.append(btn('내가 적은 말 보기',()=>{
-    rstop();ans.textContent='';
+    ans.textContent='';card.classList.add('peek');
     c.ids.forEach(id=>ans.append(mk('p','ranswer',said(id)||'아직 안 적었어요: '+fields().find(f=>f[0]===id)[1])));
     const row=mk('div','row');row.append(btn(c.ids.length?'괜찮아, 다음':'다음',next));
     if(c.ids.length)row.append(btn('고칠래',()=>{
-      ans.textContent='';const inputs=c.ids.map(id=>{const f=fields().find(f=>f[0]===id),d=mk('div','f'),l=mk('label','',f[1]+' — '+f[2]+' ___ '+f[3]),inp=mk('input');inp.id='r_'+id;l.htmlFor=inp.id;inp.value=val(id);d.append(l,inp);ans.append(d);return [id,f[1],inp]});
+      ans.textContent='';const inputs=c.ids.map(id=>{const f=fields().find(f=>f[0]===id),d=mk('div','f'),l=mk('label','',f[1]+' — '+f[2]+' ___ '+f[3]),inp=mk('textarea');inp.rows=3;inp.id='r_'+id;l.htmlFor=inp.id;inp.value=val(id);d.append(l,inp);ans.append(d);return [id,f[1],inp]});
       ans.append(btn('저장하고 다음',()=>{
         const [m,k]=cur(),kk=key(topicOf(m),k);
         inputs.forEach(([id,name,inp])=>{if(inp.value.trim()!==val(id)){(notes[kk]||(notes[kk]={}))[id]=inp.value;rfix.push(name+': '+inp.value)}});
