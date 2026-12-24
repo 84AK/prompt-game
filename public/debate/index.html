@@ -182,12 +182,19 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 .words{margin:0}.words div{display:flex;flex-wrap:wrap;gap:6px 24px;padding:18px 0;border-bottom:2px solid var(--line);word-break:keep-all}
 .words dt{flex:0 0 260px;font:400 30px/1.3 var(--disp)}.words dt span{display:block;margin-top:4px;font:700 18px/1.5 var(--body);color:var(--go)}
 .words dd{flex:1 1 320px;margin:0;font-size:19px;line-height:1.7}.words em{display:block;font-style:normal;color:var(--sub)}
+.golink{font-weight:700;color:var(--go)}
+.rcard{border-radius:10px;padding:18px;text-align:center;background:var(--go);color:#fff;margin:12px 0}.rcard.them{background:var(--a);color:var(--a-ink)}
+.rwho{font:400 34px var(--disp)}.rask{font-size:24px;font-weight:700;margin:8px 0}.rclock{font:400 56px var(--disp);font-variant-numeric:tabular-nums}
+.ranswer{font-size:22px;font-weight:700;background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:12px 16px}
+#flow{margin:0 0 16px}#flow ol{padding-left:28px}#flow li{margin:6px 0;padding:6px 10px;border-radius:6px;animation:flowon .7s both}#flow li b{margin-right:10px}
+@keyframes flowon{from{opacity:.25}60%{background:var(--b);color:var(--b-ink)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#flow li{animation:none}}
 </style>
 </head>
 <body>
 <div id="gate" hidden></div>
 <main>
-<nav><a href="/play" id="home">← 게임 센터</a><a href="#practice">연습 주제</a><a href="#words">토론 낱말</a><a href="#demo">진행 시범</a><a href="#steps">연습 순서</a><a href="#coach">AI 코치 프롬프트</a><a href="#draw">실전 주제 뽑기</a><a href="#note">준비 노트</a><a href="#live">경기 진행</a><a href="#score">점수판</a></nav>
+<nav><a href="/play" id="home">← 게임 센터</a><a href="#practice">연습 주제</a><a href="#words">토론 낱말</a><a href="#demo">진행 시범</a><a href="#steps">연습 순서</a><a href="#coach">AI 코치 프롬프트</a><a href="#draw">실전 주제 뽑기</a><a href="#note">준비 노트</a><a href="#rehearse">연습해 보기</a><a href="#live">경기 진행</a><a href="#score">점수판</a></nav>
 <div id="codebar" class="tonly" hidden></div>
 
 <section id="practice">
@@ -237,7 +244,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <h1>연습 순서 (16분)</h1>
 <ol class="steps">
 <li><span class="t">30초</span><b>설명</b><span>오늘 순서 보기</span></li>
-<li><span class="t">10분</span><b>AI 코치와 준비</b><span>코치에게 "시작" 입력 → 4단계 준비 → 모의 토론 → 고치기 → "내 준비표"를 "준비 노트"에 내 말로 적기</span></li>
+<li><span class="t">10분</span><b>AI 코치와 준비</b><span>코치에게 "시작" 입력 → 4단계 목록 만들기 → "내 준비표"를 "준비 노트"에 내 말로 적기</span></li>
 <li><span class="t">1분</span><b>입론</b><span>대표마다 30초</span></li>
 <li><span class="t">1분 30초</span><b>질문·답</b><span>대표마다 질문 1개</span></li>
 <li><span class="t">1분</span><b>반박</b><span>대표마다 30초</span></li>
@@ -277,9 +284,16 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <label for="nside">우리 편</label><select id="nside"></select>
 </div>
 <div id="nform"></div>
+<p><a class="golink" href="#rehearse">이 노트로 연습해 보기 →</a></p>
 <h2>완성본 미리 보기</h2>
 <div class="row"><button id="nsave">이 노트 저장</button><button id="nprint">인쇄</button><button class="plain" id="nall">적은 노트 모두 저장</button><span id="nmsg" role="status"></span></div>
 <div id="sheet"></div>
+</section>
+
+<section id="rehearse" hidden>
+<h1>연습해 보기</h1>
+<p class="note">"준비 노트"에 적은 내용으로 실전 순서대로 말해 보는 연습이에요. 채점은 하지 않아요. 짝이 상대 질문을 읽어 주면 더 좋아요.</p>
+<div id="rbox"></div>
 </section>
 
 <section id="live" hidden>
@@ -288,6 +302,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 <p class="note">지금 차례의 팀은 화면의 문장을 보고 빈칸(___)만 채워 말해요. 준비할 때 AI 코치에게 "입론", "질문", "답변", "반박"을 입력하면 빈칸 후보를 알려 줘요.</p>
 <div class="row" id="pickm"></div>
 <p id="ltopic" class="note"></p>
+<div id="flow"><h2>경기 흐름 30초</h2><ol></ol><p></p><button class="plain" id="lflow" type="button">흐름 다시 보기</button></div>
 <div id="turn"><div id="lstage"></div><div id="lwho"></div><div id="lclock">0:00</div></div>
 <div class="row"><button id="lstart">시간 시작</button><button id="lstuck">막혔어요!</button><button class="plain" id="lprev">이전 차례</button><button class="plain" id="lnext">다음 차례</button><span id="lcount" class="note"></span></div>
 <ul id="starters"></ul>
@@ -309,7 +324,7 @@ body{background:#fff}#codebar,#gate,nav,#show,#note>:not(#sheet){display:none!im
 
 <section id="coach" hidden>
 <h1>AI 토론 코치 프롬프트</h1>
-<p class="note">① 주제와 우리 편을 고르고 ② 복사해서 AI에게 붙여 넣은 뒤 ③ "시작"이라고 써요. 코치가 주장·이유 → 질문 → 답변 → 반박을 한 단계씩 도와주고, 모의 토론을 한 뒤 고칠 점을 알려 줘요(약 10분). 한 가지만 급하면 "입론", "질문", "답변: 받은 질문", "반박: 상대 말"을 바로 입력해요. 실전 작전 시간에는 "자유: 상대가 한 말"을 입력해요. 고른 말은 "준비 노트" 탭에 내 말로 적어요.</p>
+<p class="note">① 주제와 우리 편을 고르고 ② 복사해서 AI에게 붙여 넣은 뒤 ③ "시작"이라고 써요. 코치가 주장·이유 → 내 질문 3개 → 상대 예상 질문 3개와 내 답 → 반박을 한 단계씩 도와주고 "내 준비표"를 만들어 줘요. 말하기 연습은 "연습해 보기" 탭에서 해요. 한 가지만 급하면 "입론", "질문", "답변: 받은 질문", "반박: 상대 말"을 바로 입력해요. 실전 작전 시간에는 "자유: 상대가 한 말"을 입력해요. 고른 말은 "준비 노트" 탭에 내 말로 적어요.</p>
 <div class="row">
 <label for="ptopic">주제</label><select id="ptopic"></select>
 <label for="pside">우리 편</label><select id="pside"></select>
@@ -498,7 +513,7 @@ function fillPrompt(){
 ■ 시작: 첫 대답은 아래를 그대로 보여 주고 기다려.
 "토론 준비는 10분! 우리는 「${mine}」 편이에요.
 ① 주장과 이유 ② 상대에게 할 질문 ③ 받을 질문에 답하기 ④ 반박하기
-그다음 → 모의 토론 → 고치기 → 내 준비표
+그다음 → 내 준비표
 준비되면 '시작'이라고 써 주세요."
 
 ■ 1~4단계 공통
@@ -511,46 +526,37 @@ function fillPrompt(){
 1단계 주장과 이유
   첫 문장은 우리 편 주장을 넣어 맞춤법에 맞게 완성해서 보여 줘. 이 문장만은 완성해도 돼. 예: "저희는 ~라고 생각합니다."
   "왜냐하면 ___ 때문입니다."
-2단계 질문
+2단계 내가 할 질문 3개
   "상대편에게 질문하겠습니다. 만약 ___라면 어떻게 하실 건가요?"
-  번호를 2개 고르면 질문 1, 질문 2가 된다고 알려 줘.
-3단계 답변
-  상대가 물을 것 같은 질문 1개를 먼저 보여 줘.
+  후보를 5개 보여 주고 3개를 고르게 해. 3번째는 남으면 자유 토론에서 쓴다고 알려 줘.
+3단계 상대가 물을 것 같은 질문 3개와 내 답
+  예상 질문 3개를 한 번에 번호로 보여 줘. 그다음 1번부터 하나씩 내 답을 받아.
   "좋은 질문입니다. 저희 생각은 ___입니다."
 4단계 반박
   상대가 할 만한 말 1개를 먼저 보여 줘.
   "상대편은 ___라고 하셨습니다. 하지만 ___입니다."
+각 단계는 고른 것만 짧게 확인해 주고 넘어가. 모의 토론은 하지 마. 연습은 앱의 "연습해 보기"에서 해.
 
-■ 모의 토론 (4단계가 끝나면 바로)
-"이제 연습 경기! 내가 상대 편이 될게요. 화면을 보지 말고 말하듯 써 주세요."라고 하고 한 번에 한 차례씩 해.
-  가) 내가 입론 → 너는 상대 입론을 2문장으로 말하고 "이제 저에게 질문하세요."
-  나) 내가 질문 → 너는 1문장으로 답하고, 이어서 나에게 질문 1개
-  다) 내가 답변 → 너는 내 말을 되받아 반박 1개
-  라) 내가 반박 → 연습 경기 끝
-이때만 너는 상대 선수로서 완성된 문장으로 말해도 돼. 내 말은 대신 써 주지 마. 상대 역할에서는 봐주지도 몰아붙이지도 말고 중학생 수준으로 해.
-
-■ 고치기
-잘한 점 1개, 고치면 좋은 점은 2개까지만. 각각 "네가 한 말 → 왜 약한지 → 어떻게 고칠지"를 짧게 말하고 다시 써 보게 해. 고친 문장은 대신 쓰지 마.
-
-■ 내 준비표
+■ 내 준비표 (4단계가 끝나면 바로)
 내가 고르거나 말한 것만 모아, 아래 줄 이름을 바꾸지 말고 코드 상자 하나에 한 줄에 하나씩 보여 줘. 예상 질문과 반박할 상대 말은 네가 보여 준 것을 적어도 돼. 내 말이 없는 줄은 : 뒤를 비워 두고, 새 내용을 지어 넣지 마.
 입론 이유:
 질문 1:
+질문 2:
+질문 3:
 예상 질문 1:
 내 답 1:
-질문 2:
 예상 질문 2:
 내 답 2:
-자유 토론 말 1:
-자유 토론 말 2:
+예상 질문 3:
+내 답 3:
 반박할 상대 말:
 내 반박:
-마지막에 "이 상자를 복사해서 '준비 노트'의 붙여넣기 칸에 넣고 '칸에 넣기'를 누르세요. 화면을 덮고 한 번 소리 내어 말해 보면 끝!"
+마지막에 "이 상자를 복사해서 '준비 노트'의 붙여넣기 칸에 넣고 '칸에 넣기'를 누른 뒤 '연습해 보기'를 누르세요."라고 해.
 
 ■ 언제든 쓰는 말
 - "뜻 ○○": 아래 뜻을 2~3문장으로 풀고 우리 주제로 예 하나
 - "입론", "질문", "답변: (받은 질문)", "반박: (상대 말)": 그 단계를 바로 도와줘. 상대 말이 없으면 상대가 할 만한 말 2개를 먼저 보여 줘.
-- "건너뛰기": 지금 단계를 넘기기. "연습 건너뛰기": 바로 내 준비표
+- "건너뛰기": 지금 단계를 넘기기. "그만": 바로 내 준비표
 - "점검: (내가 할 말)": 약한 곳 1개와 고치는 방법
 - "자유: (상대가 실제로 한 말)": 실전 작전 시간용. 이어서 물을 짧은 질문 후보 3개. 답까지 써 주지는 마.
 
@@ -600,7 +606,7 @@ $('list').oninput=()=>{
 };
 $('resetlist').onclick=()=>{topics=DEFAULT;save('topics',topics);$('list').value=topics.join('\n');$('listmsg').textContent='처음 목록으로 돌렸어요.';fillTopics()};
 function route(){
-  const ids=['practice','words','demo','steps','coach','draw','note','live','score'];
+  const ids=['practice','words','demo','steps','coach','draw','note','rehearse','live','score'];
   const cur=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
   ids.forEach(id=>$(id).hidden=id!==cur);
   document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -831,25 +837,39 @@ free:['"방금 ___라고 하셨는데, 그럼 ___는 어떻게 되나요?"','답
 back:['"상대편은 ___라고 하셨습니다."','"하지만 ___입니다."','"그래서 저희 편이 더 설득력 있습니다!"'],
 vote:['판정팀: "저는 ___ 편을 골랐습니다."','"왜냐하면 ___라는 말이 설득됐기 때문입니다."','좋아하는 편 말고, 더 설득한 편에!']};
 const HELP=['"잠시만요, 10초만 생각하겠습니다."','"우리 팀 친구가 도와줘도 될까요?"','"다시 한 번 말씀해 주시겠어요?"','"그 점은 인정합니다. 하지만 ___"','"제 생각을 한 문장으로 말하면 ___입니다."'];
-let match=0,i=0,left=0,tick=0,help=0;
+let match=0,i=0,left=0,tick=0,help=0,flowKey='';
 g('script').append(mk('p','','지금 누구 차례인지는 선생님 화면을 보세요. 내 차례에는 아래 문장의 빈칸(___)만 채워 말해요.'));
 [['입론','in'],['질문과 답','ask'],['작전 시간','plan'],['자유 토론','free'],['반박','back'],['판정','vote']].forEach(([h,k])=>{
   const ul=mk('ul');SAY[k].forEach(x=>ul.append(mk('li','',x)));g('script').append(mk('h2','',h),ul)});
 const list=()=>[PRACTICE,...(ready()?drawn:[])];
+const ig=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가'); // 받침 있으면 '이'
 function steps(){
   const t=list()[match],[x,y]=sides(t);
   const [p,q,j]=match?PLAN[match-1]:['팥 대표','슈크림 대표','모두'];
   const L=['a',p+' · '+x],R=['b',q+' · '+y],n=match?1:.5;
   const S=(stage,w,sec,say,host)=>({stage,cls:w[0],who:w[1],sec,say,host});
   const out=[S('입론',L,60*n,'in','"'+p+' 입론입니다. 큰 박수로 시작해 주세요!"'),S('입론',R,60*n,'in','"이번에는 '+q+' 입론입니다."')];
-  for(let k=1;k<=(match?2:1);k++)out.push(S('질문·답 '+k,L,45,'ask','"'+p+'이 묻고 '+q+'이 답합니다."'),S('질문·답 '+k,R,45,'ask','"'+q+'이 묻고 '+p+'이 답합니다."'));
+  for(let k=1;k<=(match?2:1);k++)out.push(S('질문·답 '+k,L,45,'ask','"'+ig(p)+' 묻고 '+ig(q)+' 답합니다."'),S('질문·답 '+k,R,45,'ask','"'+ig(q)+' 묻고 '+ig(p)+' 답합니다."'));
   if(match)out.push(S('작전 시간',['','두 팀 함께'],120,'plan','"2분 작전 시간입니다. 상대가 한 말을 AI 코치에게 넣고 추가 질문을 골라 적으세요."'),S('자유 토론',['',p+' ↔ '+q],180,'free','"이제 화면은 덮고 메모만 봅니다. '+p+'부터 번갈아 하나씩 묻고 답하세요."'));
   out.push(S('반박',R,match?45:30,'back','"'+q+'부터 반박합니다."'),S('반박',L,match?45:30,'back','"'+p+' 마지막 반박입니다."'),S('판정',['','판정: '+j],match?120:60,'vote','"이제 손을 들어 투표해 주세요."'));
   return out;
 }
 const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function stop(){clearInterval(tick);tick=0;g('lstart').textContent='시간 시작'}
+function flow(force){
+  const t=list()[match],[x,y]=sides(t),[p,q]=match?PLAN[match-1]:['팥 대표','슈크림 대표'],k=match+t+p+q;
+  if(!force&&k===flowKey)return;flowKey=k;
+  const rows=[['입론',p+' 먼저 → '+q],['질문과 답','서로 '+(match?'2번씩':'1번씩')+' 묻고 답해요 ('+p+' 먼저)'],
+    ...(match?[['작전 시간','2분, 팀끼리 다음 말 정하기'],['자유 토론','3분, '+p+'부터 번갈아']]:[]),
+    ['반박','1번씩. 순서가 거꾸로! '+q+' 먼저 → '+ig(p)+' 마지막'],['판정','더 설득한 편에 손!']];
+  const ol=g('flow').querySelector('ol');ol.textContent='';
+  rows.forEach(([h,d],n)=>{const li=mk('li');li.style.animationDelay=n*.7+'s';li.append(mk('b','',h),mk('span','',d));ol.append(li)});
+  g('flow').querySelector('p').textContent=p+' = '+x+' (먼저) · '+q+' = '+y+' (나중). 팀마다 "우리는 먼저!" "우리는 나중!"을 외치고 시작해요.';
+}
+g('lflow').onclick=()=>flow(true);
+addEventListener('hashchange',()=>{if(location.hash==='#live')flow(true)});
 function draw(){
+  flow();
   const all=steps();i=Math.min(i,all.length-1);const c=all[i];
   stop();left=c.sec;
   g('ltopic').textContent='주제: '+list()[match]+(ready()?'':'  (실전 경기는 주제를 먼저 뽑아야 나와요)');
@@ -1056,23 +1076,19 @@ const topicOf=m=>m?drawn[m-1]:PRACTICE;
 const key=(t,k)=>t+'|'+k;
 const count=()=>ready()?M():0;
 const teamOf=(m,k)=>m?PLAN[m-1][k]:'대표';
-// 칸 목록: 경기 순서대로. [제목] 또는 [id, 이름, 앞말, 뒷말, 예시]
-function fields(m,k){
-  const out=[['① 입론'],['why','입론 이유','왜냐하면',' 때문입니다.','덜 느끼해서 여러 개 먹을 수 있기']];
-  const nums=['②','③'];
-  (m?[1,2]:[1]).forEach((n,i)=>{
-    const ask=[['q'+n,'질문 '+n+' (내가 물어요)','만약',' 라면 어떻게 하실 건가요?',n===1?'식은 뒤에 먹는다':'팥을 싫어하는 친구가 있다']];
-    const ans=[['eq'+n,'예상 질문 '+n+' (상대가 물어요)','상대 질문:','',n===1?'팥 알갱이를 싫어하면요?':'너무 뜨겁지 않나요?'],['ea'+n,'내 답 '+n,'좋은 질문입니다. 저희 생각은','입니다.',n===1?'고운 팥을 권하는 것':'식혀서 먹으면 더 고소하다는 것']];
-    out.push([nums[i]+' 질문·답 '+n+(k?' (답하고 나서 물어요)':' (먼저 물어요)')],...(k?[...ans,...ask]:[...ask,...ans]));
-  });
-  if(m)out.push(['④ 자유 토론 (남는 말, 안 적어도 돼요)'],['x1','남는 말 1','','','식은 붕어빵은 다시 데우면 돼요'],['x2','남는 말 2','','','팥은 덜 달게 만들 수도 있어요']);
-  out.push([(m?'⑤':'③')+' 반박 (예상: 경기 때 상대 말을 듣고 고쳐요)'],['r1','반박할 상대 말','상대편은','라고 하셨습니다.','차가워도 맛있다'],['r2','내 반박','하지만','입니다.','붕어빵은 따뜻할 때 먹는 간식']);
-  return out;
+// 칸 목록: [제목] 또는 [id, 이름, 앞말, 뒷말, 예시]
+function fields(){
+  const Q=(n,name,ex)=>['q'+n,name,'만약',' 라면 어떻게 하실 건가요?',ex];
+  const E=(n,ex,ans)=>[['eq'+n,'예상 질문 '+n+' (상대가 물어요)','상대 질문:','',ex],['ea'+n,'내 답 '+n,'좋은 질문입니다. 저희 생각은','입니다.',ans]];
+  return [['① 입론'],['why','입론 이유','왜냐하면',' 때문입니다.','덜 느끼해서 여러 개 먹을 수 있기'],
+    ['② 내가 할 질문'],Q(1,'질문 1','식은 뒤에 먹는다'),Q(2,'질문 2','팥을 싫어하는 친구가 있다'),Q(3,'질문 3 (남으면 자유 토론에서)','하나만 골라야 한다'),
+    ['③ 상대가 물을 것 같은 질문과 내 답'],...E(1,'팥 알갱이를 싫어하면요?','고운 팥을 쓰면 알갱이가 없다는 것'),...E(2,'너무 뜨겁지 않나요?','조금 식혀 먹으면 괜찮다는 것'),...E(3,'달아서 금방 질리지 않나요?','덜 달게 만들 수 있다는 것'),
+    ['④ 반박 (예상: 경기 때 상대 말을 듣고 고쳐요)'],['r1','반박할 상대 말','상대편은','라고 하셨습니다.','차가워도 맛있다'],['r2','내 반박','하지만','입니다.','붕어빵은 따뜻할 때 먹는 간식']];
 }
 // 완성한 문장을 적으면 그대로, 낱말만 적으면 앞말·뒷말을 붙여요
 const whole=v=>/([.?!？]|니다|(?<![필중수주])요|까)["'”’]?$/.test(v.trim());
 // AI 코치의 "내 준비표" 줄 이름 → 칸
-const LABEL={'입론이유':'why','질문1':'q1','질문2':'q2','예상질문1':'eq1','예상질문2':'eq2','내답1':'ea1','내답2':'ea2','자유토론말1':'x1','자유토론말2':'x2','반박할상대말':'r1','내반박':'r2'};
+const LABEL={'입론이유':'why','질문1':'q1','질문2':'q2','질문3':'q3','예상질문1':'eq1','예상질문2':'eq2','내답1':'ea1','내답2':'ea2','예상질문3':'eq3','내답3':'ea3','반박할상대말':'r1','내반박':'r2'};
 function parsePrep(text){
   const out={};
   text.split('\n').forEach(line=>{
@@ -1087,11 +1103,11 @@ function sheet(m,k){
   const t=topicOf(m),side=sides(t)[k],v=notes[key(t,k)]||{};
   const d=mk('div','sh');d.append(mk('h3','',(m?m+'경기':'연습 경기')+' 준비 노트 · '+teamOf(m,k)));
   d.append(mk('p','','주제: '+t),mk('p','','우리 편: '+side),mk('p','','이름: ______________'));
-  fields(m,k).forEach((f,i)=>{
+  fields().forEach((f,i)=>{
     if(f.length===1){d.append(mk('h4','',f[0]));if(!i)d.append(mk('p','','저희는 "'+side+'"라고 생각합니다.'));return}
     const [id,name,pre,post]=f;let w=(v[id]||'').trim();
     if(id==='why')w=w.replace(/\s*때문$/,'');
-    if(id[0]==='x'&&!w)return;
+    if((id==='q3'||id==='eq3'||id==='ea3')&&!w)return;
     if(w&&whole(w)){const p=mk('p','',id.startsWith('eq')?pre+' ':'');p.append(mk('span','w',w));d.append(p);return}
     const p=mk('p','',pre+' ');
     p.append(w?mk('span','w',w):mk('span','blank','\u00a0'),document.createTextNode(post));d.append(p);
@@ -1118,7 +1134,7 @@ function form(){
     btn.dataset.sure='';btn.textContent='칸에 넣기';msg.textContent=found.length+'칸을 채웠어요. 내 말인지 읽고 고쳐 보세요.';
   };
   pw.append(pl,ta,btn,msg);box.append(pw);
-  fields(m,k).forEach((f,i)=>{
+  fields().forEach((f,i)=>{
     if(f.length===1){box.append(mk('h3','',f[0]));if(!i)box.append(mk('p','','저희는 "'+sides(t)[k]+'"라고 생각합니다. (이 문장은 그대로 말해요)'));return}
     const [id,name,pre,post,ex]=f,d=mk('div','f'),l=mk('label','',name+(pre?' — '+pre+' ___ '+post:'')),inp=mk('input');
     inp.id='n_'+id;l.htmlFor=inp.id;inp.value=(notes[key(t,k)]||{})[id]||'';
@@ -1149,6 +1165,70 @@ async function download(name,nodes){
     g('nmsg').textContent='저장을 요청했어요. 다운로드 폴더에서 '+name+' 파일을 확인하세요.';
   }catch(e){g('nmsg').textContent='저장하지 못했어요. "인쇄"를 눌러 PDF로 저장해 보세요.'}
 }
+// ── 연습해 보기: 실전 순서, 상대 질문은 섞어서
+let rq=[],ri=0,rfix=[],rt=0;
+const rstop=()=>{clearInterval(rt);rt=0};
+const val=id=>{const [m,k]=cur();return ((notes[key(topicOf(m),k)]||{})[id]||'').trim()};
+function said(id){
+  const f=fields().find(f=>f[0]===id),[,,pre,post]=f;let w=val(id);
+  if(id==='why')w=w.replace(/\s*때문$/,'');
+  return !w?'':whole(w)?w:(pre+' '+w+post).trim();
+}
+function steps(){
+  const [m,k]=cur(),side=sides(topicOf(m))[k],out=[];
+  const mine=(stage,sec,ids,head)=>out.push({stage,sec,ids,head,me:true});
+  const eqs=['eq1','eq2','eq3'].map((e,i)=>[e,'ea'+(i+1)]).filter(([e])=>val(e)).sort(()=>Math.random()-.5);
+  const asked=()=>{const x=eqs.shift();out.push({stage:'질문·답',sec:30,ids:x?[x[1]]:[],them:x?val(x[0]):'(짝에게 아무 질문이나 해 달라고 하세요)'})};
+  mine('입론',m?60:30,['why'],'"저희는 '+side+'라고 생각합니다."');
+  for(let n=1;n<=(m?2:1);n++){
+    const me=()=>mine('질문·답 · 내가 물어요',45,['q'+n]);
+    if(k){asked();me()}else{me();asked()}
+  }
+  if(m){const me=()=>mine('자유 토론 · 내가 물어요',30,['q3']);if(k){asked();me()}else{me();asked()}}
+  const back=()=>mine('반박',m?45:30,['r1','r2']);
+  back();
+  return out;
+}
+const btn=(text,fn,cls)=>{const b=mk('button',cls||'',text);b.type='button';b.onclick=fn;return b};
+function rstart(){
+  rstop();const box=g('rbox');box.textContent='';const [m,k]=cur();
+  box.append(mk('p','',(m?m+'경기':'연습 경기')+' · '+teamOf(m,k)+' · 우리 편: '+sides(topicOf(m))[k]));
+  const a=mk('a','','다른 경기·편 고르기 (준비 노트)');a.href='#note';
+  const row=mk('div','row');row.append(btn('연습 시작',()=>{rq=steps();ri=0;rfix=[];rshow()}),a);box.append(row);
+}
+function rshow(){
+  rstop();const box=g('rbox'),c=rq[ri];box.textContent='';
+  if(!c){
+    box.append(mk('h2','',rfix.length?'고쳐 본 곳 '+rfix.length+'개':'끝까지 말했어요!'));
+    const ul=mk('ul');rfix.forEach(x=>ul.append(mk('li','',x)));box.append(ul);
+    const row=mk('div','row'),a=mk('a','','준비 노트 보기');a.href='#note';row.append(btn('다시 연습',rstart),a);box.append(row);return;
+  }
+  const card=mk('div','rcard'+(c.me?'':' them'));
+  card.append(mk('div','',(ri+1)+' / '+rq.length+' · '+c.stage),mk('div','rwho',c.me?'내 차례':'상대가 물어요'));
+  if(c.them)card.append(mk('div','rask','“'+c.them+'”'));
+  const clock=mk('div','rclock');card.append(clock);box.append(card);
+  const end=Date.now()+c.sec*1000,tickf=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000));clock.textContent=n?n+'초':'시간 끝!';if(!n)rstop()};
+  tickf();rt=setInterval(tickf,200);
+  if(c.head)box.append(mk('p','',c.head));
+  box.append(mk('p','note','먼저 화면을 보지 말고 소리 내어 말해 보세요.'));
+  const ans=mk('div');box.append(ans);
+  const next=()=>{ri++;rshow()};
+  ans.append(btn('내가 적은 말 보기',()=>{
+    rstop();ans.textContent='';
+    c.ids.forEach(id=>ans.append(mk('p','ranswer',said(id)||'아직 안 적었어요: '+fields().find(f=>f[0]===id)[1])));
+    const row=mk('div','row');row.append(btn(c.ids.length?'괜찮아, 다음':'다음',next));
+    if(c.ids.length)row.append(btn('고칠래',()=>{
+      ans.textContent='';const inputs=c.ids.map(id=>{const f=fields().find(f=>f[0]===id),d=mk('div','f'),l=mk('label','',f[1]+' — '+f[2]+' ___ '+f[3]),inp=mk('input');inp.id='r_'+id;l.htmlFor=inp.id;inp.value=val(id);d.append(l,inp);ans.append(d);return [id,f[1],inp]});
+      ans.append(btn('저장하고 다음',()=>{
+        const [m,k]=cur(),kk=key(topicOf(m),k);
+        inputs.forEach(([id,name,inp])=>{if(inp.value.trim()!==val(id)){(notes[kk]||(notes[kk]={}))[id]=inp.value;rfix.push(name+': '+inp.value)}});
+        save('notes1',notes);form();next();
+      }));
+    },'plain'));
+    ans.append(row);
+  }));
+}
+addEventListener('hashchange',()=>{rstop();if(location.hash==='#rehearse')rstart()});
 g('nmatch').onchange=sidesList;g('nside').onchange=form;
 g('nsave').onclick=()=>{const [m,k]=cur();download('준비노트-'+(m?m+'경기':'연습')+'-'+teamOf(m,k)+(m?'':k+1)+'.html',[sheet(m,k)])};
 g('nall').onclick=()=>{
@@ -1160,6 +1240,7 @@ g('nprint').onclick=()=>print();
 addEventListener('drawn',matchList);
 addEventListener('teams',matchList);
 matchList();
+if(location.hash==='#rehearse')rstart();
 })();
 </script>
 </body>
